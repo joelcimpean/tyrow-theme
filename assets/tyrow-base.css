@@ -1440,7 +1440,7 @@ cart-remove-button .button {
   }
 }
 
-/* ---------- Newsletter field: single clean pill, visible placeholder ---------- */
+/* ---------- Newsletter field: single clean pill, visible placeholder (v2) ---------- */
 .tyrow-newsletter .newsletter-form__field-wrapper .field .field__label {
   position: absolute !important;
   width: 1px;
