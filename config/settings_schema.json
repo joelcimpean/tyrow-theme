@@ -176,7 +176,7 @@
         "id": "tyrow_self_hosted_fonts",
         "label": "Use self-hosted Instrument Sans",
         "default": true,
-        "info": "Loads Instrument Sans from the theme's own files (no Google request) and overrides the font pickers under Typography. Instrument Serif italic accents (<em> in headings) are always self-hosted."
+        "info": "Loads Instrument Sans from the theme's own files (no Google request) and overrides the font pickers under Typography. The Instrument Serif italic accent in headings is always self-hosted."
       }
     ]
   },
