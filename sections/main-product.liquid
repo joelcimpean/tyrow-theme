@@ -75,6 +75,21 @@
   {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
   <product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
     <div class="page-width">
+      {%- if section.settings.tyrow_breadcrumb -%}
+        <nav class="tyrow-breadcrumb" aria-label="{{ section.settings.tyrow_breadcrumb_label | default: 'Breadcrumb' | escape }}">
+          <ol role="list">
+            <li><a href="{{ routes.root_url }}">{{ section.settings.tyrow_breadcrumb_home | default: 'Home' | escape }}</a></li>
+            {%- if section.settings.tyrow_breadcrumb_shop != blank -%}
+              <li>
+                <a href="{{ section.settings.tyrow_breadcrumb_shop_link | default: routes.all_products_collection_url }}">
+                  {{- section.settings.tyrow_breadcrumb_shop | escape -}}
+                </a>
+              </li>
+            {%- endif -%}
+            <li><span aria-current="page">{{ product.title | escape }}</span></li>
+          </ol>
+        </nav>
+      {%- endif -%}
       <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
           {% render 'product-media-gallery', variant_images: variant_images %}
@@ -685,6 +700,47 @@
                   </product-recommendations>
                 {%- when 'icon-with-text' -%}
                   {% render 'icon-with-text', block: block %}
+                {%- when 'tyrow_title' -%}
+                  <div class="product__title tyrow-product-title" {{ block.shopify_attributes }}>
+                    <h1 class="{{ block.settings.heading_size }}">
+                      {%- if block.settings.heading != blank -%}
+                        {{- block.settings.heading -}}
+                      {%- else -%}
+                        {{- product.title | escape -}}
+                      {%- endif -%}
+                    </h1>
+                  </div>
+                {%- when 'tyrow_note' -%}
+                  {%- if block.settings.text != blank -%}
+                    <p class="tyrow-note tyrow-note--{{ block.settings.style }}" {{ block.shopify_attributes }}>
+                      {%- if block.settings.style == 'badge' -%}
+                        <span class="tyrow-ph-tag">{{ block.settings.text }}</span>
+                      {%- else -%}
+                        {{- block.settings.text -}}
+                      {%- endif -%}
+                    </p>
+                  {%- endif -%}
+                {%- when 'tyrow_color_hint' -%}
+                  {% render 'tyrow-color-hints', product: product, block: block %}
+                {%- when 'tyrow_usp_icons' -%}
+                  <ul class="tyrow-usp-icons list-unstyled" role="list" {{ block.shopify_attributes }}>
+                    {%- for i in (1..4) -%}
+                      {%- liquid
+                        assign icon_key = 'icon_' | append: i
+                        assign label_key = 'label_' | append: i
+                        assign usp_icon = block.settings[icon_key]
+                        assign usp_label = block.settings[label_key]
+                      -%}
+                      {%- if usp_label != blank -%}
+                        <li>
+                          {%- render 'tyrow-icon', icon: usp_icon -%}
+                          <span>{{ usp_label | escape }}</span>
+                        </li>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </ul>
+                {%- when 'tyrow_metafield_tab' -%}
+                  {% render 'tyrow-product-tab', product: product, block: block, section_id: section.id %}
               {%- endcase -%}
             {%- endfor -%}
             <a href="{{ product.url }}" class="link product__view-details animate-arrow">
@@ -2148,6 +2204,371 @@
           "info": "t:sections.main-product.blocks.icon_with_text.settings.heading.info"
         }
       ]
+    },
+    {
+      "type": "tyrow_title",
+      "name": "TYROW title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "info": "Leave empty to use the product title. Wrap a word in italics to set it in the serif accent font."
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Heading size",
+          "options": [
+            {
+              "value": "h2",
+              "label": "Medium"
+            },
+            {
+              "value": "h1",
+              "label": "Large"
+            },
+            {
+              "value": "h0",
+              "label": "Extra large"
+            }
+          ],
+          "default": "h2"
+        }
+      ]
+    },
+    {
+      "type": "tyrow_note",
+      "name": "TYROW note",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "Incl. VAT / small-business note (§19 UStG) – placeholder"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "fine_print",
+              "label": "Fine print"
+            },
+            {
+              "value": "badge",
+              "label": "Placeholder badge"
+            },
+            {
+              "value": "eyebrow",
+              "label": "Eyebrow"
+            }
+          ],
+          "default": "fine_print"
+        }
+      ]
+    },
+    {
+      "type": "tyrow_color_hint",
+      "name": "TYROW colour hint",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "color_hints",
+          "label": "Colour hints",
+          "info": "One line per colour: Value = hint. Shown under the variant picker for the selected colour.",
+          "default": "Black = Black with white branding\nWhite = White with black branding"
+        }
+      ]
+    },
+    {
+      "type": "tyrow_usp_icons",
+      "name": "TYROW USP icons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon_1",
+          "label": "Icon 1",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "flip",
+              "label": "Flip"
+            },
+            {
+              "value": "grip",
+              "label": "Grip dots"
+            },
+            {
+              "value": "grip_underneath",
+              "label": "Grip underneath"
+            },
+            {
+              "value": "magnet",
+              "label": "Magnet"
+            },
+            {
+              "value": "material",
+              "label": "Material"
+            },
+            {
+              "value": "box",
+              "label": "Gift box"
+            },
+            {
+              "value": "flat",
+              "label": "Lies flat"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            }
+          ],
+          "default": "flip"
+        },
+        {
+          "type": "text",
+          "id": "label_1",
+          "label": "Label 1",
+          "default": "Flip function"
+        },
+        {
+          "type": "select",
+          "id": "icon_2",
+          "label": "Icon 2",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "flip",
+              "label": "Flip"
+            },
+            {
+              "value": "grip",
+              "label": "Grip dots"
+            },
+            {
+              "value": "grip_underneath",
+              "label": "Grip underneath"
+            },
+            {
+              "value": "magnet",
+              "label": "Magnet"
+            },
+            {
+              "value": "material",
+              "label": "Material"
+            },
+            {
+              "value": "box",
+              "label": "Gift box"
+            },
+            {
+              "value": "flat",
+              "label": "Lies flat"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            }
+          ],
+          "default": "grip"
+        },
+        {
+          "type": "text",
+          "id": "label_2",
+          "label": "Label 2",
+          "default": "Grip dots"
+        },
+        {
+          "type": "select",
+          "id": "icon_3",
+          "label": "Icon 3",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "flip",
+              "label": "Flip"
+            },
+            {
+              "value": "grip",
+              "label": "Grip dots"
+            },
+            {
+              "value": "grip_underneath",
+              "label": "Grip underneath"
+            },
+            {
+              "value": "magnet",
+              "label": "Magnet"
+            },
+            {
+              "value": "material",
+              "label": "Material"
+            },
+            {
+              "value": "box",
+              "label": "Gift box"
+            },
+            {
+              "value": "flat",
+              "label": "Lies flat"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            }
+          ],
+          "default": "magnet"
+        },
+        {
+          "type": "text",
+          "id": "label_3",
+          "label": "Label 3",
+          "default": "Concealed magnets"
+        },
+        {
+          "type": "select",
+          "id": "icon_4",
+          "label": "Icon 4",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "flip",
+              "label": "Flip"
+            },
+            {
+              "value": "grip",
+              "label": "Grip dots"
+            },
+            {
+              "value": "grip_underneath",
+              "label": "Grip underneath"
+            },
+            {
+              "value": "magnet",
+              "label": "Magnet"
+            },
+            {
+              "value": "material",
+              "label": "Material"
+            },
+            {
+              "value": "box",
+              "label": "Gift box"
+            },
+            {
+              "value": "flat",
+              "label": "Lies flat"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            }
+          ],
+          "default": "box"
+        },
+        {
+          "type": "text",
+          "id": "label_4",
+          "label": "Label 4",
+          "default": "Gift box"
+        }
+      ]
+    },
+    {
+      "type": "tyrow_metafield_tab",
+      "name": "TYROW metafield tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Care"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "source",
+          "label": "Content source",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "description",
+              "label": "Product description"
+            },
+            {
+              "value": "dimensions",
+              "label": "Metafield custom.dimensions"
+            },
+            {
+              "value": "material",
+              "label": "Metafield custom.material"
+            },
+            {
+              "value": "care",
+              "label": "Metafield custom.care"
+            },
+            {
+              "value": "box_contents",
+              "label": "Metafield custom.box_contents"
+            },
+            {
+              "value": "shipping_returns",
+              "label": "Metafield custom.shipping_returns"
+            }
+          ],
+          "default": "care"
+        },
+        {
+          "type": "richtext",
+          "id": "fallback",
+          "label": "Fallback content",
+          "info": "Shown when the source is empty.",
+          "default": "<p>[Care instructions confirmed with final sample]</p>"
+        },
+        {
+          "type": "textarea",
+          "id": "spec_rows",
+          "label": "Spec rows",
+          "info": "Optional. One row per line: Label | Value. Use {dimensions} or {material} as the value to read the metafield."
+        },
+        {
+          "type": "text",
+          "id": "dimensions_fallback",
+          "label": "{dimensions} fallback",
+          "default": "45 × 110 cm"
+        },
+        {
+          "type": "text",
+          "id": "material_fallback",
+          "label": "{material} fallback",
+          "default": "Microfiber suede – soft, matte, suede-look surface"
+        }
+      ]
     }
   ],
   "settings": [
@@ -2324,6 +2745,39 @@
       "unit": "px",
       "label": "t:sections.all.padding.padding_bottom",
       "default": 36
+    },
+    {
+      "type": "header",
+      "content": "TYROW breadcrumb"
+    },
+    {
+      "type": "checkbox",
+      "id": "tyrow_breadcrumb",
+      "label": "Show breadcrumb",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "tyrow_breadcrumb_label",
+      "label": "Breadcrumb navigation label",
+      "default": "Breadcrumb"
+    },
+    {
+      "type": "text",
+      "id": "tyrow_breadcrumb_home",
+      "label": "Home label",
+      "default": "Home"
+    },
+    {
+      "type": "text",
+      "id": "tyrow_breadcrumb_shop",
+      "label": "Middle label",
+      "default": "Shop"
+    },
+    {
+      "type": "url",
+      "id": "tyrow_breadcrumb_shop_link",
+      "label": "Middle link"
     }
   ]
 }

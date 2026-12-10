@@ -1,0 +1,101 @@
+{%- doc -%}
+  Cross-sell card for "Complete the set": cut-out on a light stage, title, short text, price and
+  a real add-to-cart form (Dawn product-form → cart drawer). Shows a disabled "Coming soon"
+  button when the product/variant is not available.
+
+  @param {object} card_product - The product.
+  @param {object} [variant] - A specific variant to add (e.g. the other colour). Defaults to the first available variant.
+  @param {object} [media] - Media to show. Defaults to the variant / product featured media.
+  @param {string} [title] - Card title. Defaults to the product title.
+  @param {string} [text] - Short text below the title.
+  @param {string} [button_label] - Add-to-cart label.
+  @param {string} [form_suffix] - Unique suffix for the form id.
+  @param {string} [badge] - Small tag next to the price (e.g. "Price placeholder").
+  @param {string} [section_id] - Current section id.
+  @param {string} [unavailable_label] - Label of the disabled button when not available (e.g. "Coming soon").
+  @param {string} [unavailable_text] - Text shown instead of the price when not available (e.g. "Price TBD").
+
+  @example
+  {% render 'tyrow-xsell-card', card_product: product, variant: variant, title: 'TYROW Gym Towel – White', form_suffix: variant.id %}
+{%- enddoc -%}
+{%- liquid
+  assign card_variant = variant | default: card_product.selected_or_first_available_variant
+  assign card_media = media | default: card_variant.featured_media | default: card_product.featured_media
+  assign card_title = title | default: card_product.title
+  assign card_url = card_variant.url | default: card_product.url
+  assign form_id = 'product-form-xsell-' | append: section_id | append: '-' | append: form_suffix
+  assign card_price = card_variant.price | money
+  if settings.currency_code_enabled
+    assign card_price = card_variant.price | money_with_currency
+  endif
+  assign add_label = button_label
+  if add_label == blank
+    assign add_label = 'products.product.add_to_cart' | t
+  endif
+  assign disabled_label = unavailable_label
+  if disabled_label == blank
+    assign disabled_label = 'products.product.sold_out' | t
+  endif
+  assign is_cutout = false
+  if card_media.preview_image.aspect_ratio == 1
+    assign is_cutout = true
+  endif
+-%}
+<article class="tyrow-xsell">
+  <a
+    class="tyrow-xsell__media{% if is_cutout %} tyrow-stage tyrow-stage--card{% else %} tyrow-media{% endif %}"
+    href="{{ card_url }}"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    {%- if card_media != blank -%}
+      {%- capture card_alt -%}{% render 'tyrow-clean-alt', alt: card_media.alt, product: card_product %}{%- endcapture -%}
+      {{
+        card_media.preview_image
+        | image_url: width: 1200
+        | image_tag:
+          widths: '300, 450, 600, 800, 1000, 1200',
+          sizes: '(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw',
+          loading: 'lazy',
+          alt: card_alt
+      }}
+    {%- else -%}
+      {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+  </a>
+  <div class="tyrow-xsell__body">
+    <h3 class="tyrow-h4"><a href="{{ card_url }}">{{ card_title | escape }}</a></h3>
+    {%- if text != blank -%}
+      <p class="tyrow-muted">{{ text | escape }}</p>
+    {%- endif -%}
+    <div class="tyrow-price-row">
+      {%- if card_variant.available -%}
+        <span class="tyrow-price tyrow-price--sm">{{ card_price }}</span>
+        {%- if badge != blank -%}
+          <span class="tyrow-ph-tag">{{ badge | escape }}</span>
+        {%- endif -%}
+      {%- elsif unavailable_text != blank -%}
+        <span class="tyrow-price tyrow-price--sm">{{ unavailable_text | escape }}</span>
+      {%- endif -%}
+    </div>
+    {%- if card_variant.available -%}
+      <product-form class="product-form tyrow-xsell__form" data-section-id="{{ section_id }}">
+        <div class="product-form__error-message-wrapper" role="alert" hidden>
+          <span class="svg-wrapper">
+            {{- 'icon-error.svg' | inline_asset_content -}}
+          </span>
+          <span class="product-form__error-message"></span>
+        </div>
+        {%- form 'product', card_product, id: form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+          <input type="hidden" name="id" value="{{ card_variant.id }}" class="product-variant-id">
+          <button type="submit" name="add" class="product-form__submit button button--primary">
+            <span>{{ add_label | escape }}</span>
+            {%- render 'loading-spinner' -%}
+          </button>
+        {%- endform -%}
+      </product-form>
+    {%- else -%}
+      <button type="button" class="button button--secondary" disabled>{{ disabled_label | escape }}</button>
+    {%- endif -%}
+  </div>
+</article>

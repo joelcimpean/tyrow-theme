@@ -1,0 +1,121 @@
+{%- comment -%}
+  TYROW statement – large centred text. Italic (<em>) renders in Instrument Serif,
+  "Muted" passages are written as a second text setting and shown in the warm grey.
+{%- endcomment -%}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.625 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.625 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div
+  class="tyrow-statement color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handleize }}"
+  {% endif %}
+>
+  <div class="page-width">
+    <p class="tyrow-statement__text tyrow-statement__text--{{ section.settings.alignment }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      {%- if section.settings.text_1 != blank -%}
+        <span>{{ section.settings.text_1 }}</span>
+      {%- endif %}
+      {% if section.settings.text_2 != blank -%}
+        <span class="tyrow-statement__tone">{{ section.settings.text_2 }}</span>
+      {%- endif %}
+      {% if section.settings.text_3 != blank -%}
+        <span>{{ section.settings.text_3 }}</span>
+      {%- endif -%}
+    </p>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "TYROW statement",
+  "tag": "section",
+  "class": "section tyrow-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "text_1",
+      "label": "Text – part 1",
+      "default": "Microfiber suede, soft and matte."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text_2",
+      "label": "Text – part 2 (warm grey)",
+      "default": "Two layers, joined like a pillowcase."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text_3",
+      "label": "Text – part 3",
+      "info": "Use italic for the serif accent word.",
+      "default": "One side for the pad. One side for <em>you.</em>"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "center", "label": "Centre" },
+        { "value": "left", "label": "Left" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "info": "Lets links like /#about jump here.",
+      "default": "about"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 128
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 128
+    }
+  ],
+  "presets": [
+    {
+      "name": "TYROW statement"
+    }
+  ]
+}
+{% endschema %}

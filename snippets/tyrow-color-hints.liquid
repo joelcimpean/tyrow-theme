@@ -1,0 +1,39 @@
+{%- doc -%}
+  Colour hint under the variant picker ("Black with white branding"). One line per colour in the
+  block's color_hints setting: "Value = hint". Only the hint of the selected colour is visible;
+  assets/tyrow.js switches it on variant change.
+
+  @param {object} product - The product.
+  @param {object} block - The block with a color_hints textarea setting.
+
+  @example
+  {% render 'tyrow-color-hints', product: product, block: block %}
+{%- enddoc -%}
+{%- capture tyrow_color_info -%}{% render 'tyrow-color-info', product: product %}{%- endcapture -%}
+{%- assign tyrow_color_info = tyrow_color_info | strip | split: ';' -%}
+{%- if tyrow_color_info[0] != '0' and block.settings.color_hints != blank -%}
+  <div
+    class="tyrow-color-hints tyrow-color-hints--pdp"
+    data-tyrow-color-scope
+    data-product-id="{{ product.id }}"
+    data-tyrow-color-position="{{ tyrow_color_info[0] }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- assign hint_lines = block.settings.color_hints | newline_to_br | split: '<br />' -%}
+    {%- for line in hint_lines -%}
+      {%- assign parts = line | split: '=' -%}
+      {%- if parts.size > 1 -%}
+        {%- assign hint_handle = parts[0] | strip | handleize -%}
+        <p
+          class="tyrow-swatch-hint"
+          data-tyrow-color="{{ hint_handle }}"
+          {% if hint_handle != tyrow_color_info[2] %}
+            hidden
+          {% endif %}
+        >
+          {{- parts[1] | strip | escape -}}
+        </p>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}

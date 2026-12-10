@@ -1,0 +1,210 @@
+{%- comment -%}
+  TYROW "What's in the box" – image per colour (swaps with the selected variant on the product
+  page) + contents list. The list comes from the product metafield custom.box_contents when it
+  is filled, otherwise from the blocks. "[color]" in an item title is replaced by the selected
+  colour name.
+{%- endcomment -%}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.625 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.625 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign tyrow_color_position = '0'
+  assign tyrow_active_color = ''
+  assign tyrow_color_name = ''
+  if product != blank
+    capture tyrow_color_info
+      render 'tyrow-color-info', product: product
+    endcapture
+    assign tyrow_color_info = tyrow_color_info | strip | split: ';'
+    assign tyrow_color_position = tyrow_color_info[0] | default: '0'
+    assign tyrow_active_color = tyrow_color_info[2]
+    if tyrow_color_position != '0'
+      assign option_index = tyrow_color_position | minus: 1
+      assign tyrow_color_name = product.selected_or_first_available_variant.options[option_index]
+    endif
+  endif
+  if tyrow_active_color == blank
+    assign tyrow_active_color = section.settings.color_1 | handleize
+  endif
+
+  assign color_1 = section.settings.color_1 | handleize
+  assign color_2 = section.settings.color_2 | handleize
+  capture box_contents
+    render 'tyrow-metafield', metafield: product.metafields.custom.box_contents
+  endcapture
+-%}
+
+<div class="tyrow-box color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div
+    class="page-width tyrow-box__grid"
+    data-tyrow-color-scope
+    data-product-id="{{ product.id }}"
+    data-tyrow-color-position="{{ tyrow_color_position }}"
+  >
+    <div class="tyrow-media tyrow-media--1x1 tyrow-box__media{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      <div class="tyrow-box__img{% if color_1 == tyrow_active_color or color_2 != tyrow_active_color %} is-active{% endif %}" data-tyrow-color="{{ color_1 }}" data-tyrow-toggle="class">
+        {% render 'tyrow-image',
+          image: section.settings.image_1,
+          fallback: section.settings.fallback_1,
+          sizes: '(min-width: 990px) 50vw, 100vw'
+        %}
+      </div>
+      {%- if color_2 != blank -%}
+        <div class="tyrow-box__img{% if color_2 == tyrow_active_color %} is-active{% endif %}" data-tyrow-color="{{ color_2 }}" data-tyrow-toggle="class">
+          {% render 'tyrow-image',
+            image: section.settings.image_2,
+            fallback: section.settings.fallback_2,
+            sizes: '(min-width: 990px) 50vw, 100vw'
+          %}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div
+      class="tyrow-box__copy{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+      {% if settings.animations_reveal_on_scroll %}
+        style="--animation-order: 2;"
+      {% endif %}
+    >
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tyrow-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tyrow-h1">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+
+      {%- if box_contents != blank -%}
+        <div class="tyrow-box__metafield rte">{{ box_contents }}</div>
+      {%- else -%}
+        <ul class="tyrow-box__list" role="list">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign color_label = tyrow_color_name | default: section.settings.color_1 | escape
+              assign color_span = '<span data-tyrow-color-name>' | append: color_label | append: '</span>'
+              assign item_title = block.settings.title | escape | replace: '[color]', color_span
+            -%}
+            <li {{ block.shopify_attributes }}>
+              <span class="tyrow-box__qty">{{ block.settings.qty | escape }}</span>
+              <div>
+                <strong>{{ item_title }}</strong>
+                {%- if block.settings.text != blank -%}
+                  <span>{{ block.settings.text | escape }}</span>
+                {%- endif -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "TYROW what's in the box",
+  "tag": "section",
+  "class": "section tyrow-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        { "type": "text", "id": "qty", "label": "Quantity", "default": "1×" },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "info": "[color] is replaced by the selected colour.",
+          "default": "TYROW Gym Towel – [color]"
+        },
+        { "type": "text", "id": "text", "label": "Text", "default": "45 × 110 cm, folded to 27.5 × 22.5 cm" }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The list is replaced by the product metafield custom.box_contents when it is filled."
+    },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "What's in the box" },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Use italic for the serif accent word.",
+      "default": "Ready to <em>give.</em>"
+    },
+    {
+      "type": "header",
+      "content": "Image per colour"
+    },
+    { "type": "text", "id": "color_1", "label": "Colour 1 (option value)", "default": "Black" },
+    { "type": "image_picker", "id": "image_1", "label": "Image colour 1 (square)" },
+    {
+      "type": "select",
+      "id": "fallback_1",
+      "label": "Bundled image colour 1",
+      "options": [{"value": "none", "label": "None"}, {"value": "packshot-black-flat-4x5", "label": "Packshot – black, flat (4:5)"}, {"value": "packshot-black-flip-open-4x5", "label": "Packshot – black, flipped open (4:5)"}, {"value": "packshot-black-cutout-1x1", "label": "Packshot – black cut-out (1:1)"}, {"value": "packshot-white-cutout-1x1", "label": "Packshot – white cut-out (1:1)"}, {"value": "detail-opening-grip-interior-3x4", "label": "Detail – opening with inner grip (3:4)"}, {"value": "detail-grip-dots-exterior-1x1", "label": "Detail – grip dots outside (1:1)"}, {"value": "detail-seam-black-1x1", "label": "Detail – seam, black (1:1)"}, {"value": "detail-magnet-concealed-1x1", "label": "Detail – concealed magnet, illustration (1:1)"}, {"value": "lifestyle-rack-magnet-4x5", "label": "Lifestyle – on the rack by magnets (4:5)"}, {"value": "lifestyle-bench-light-16x9", "label": "Lifestyle – bench, light (16:9)"}, {"value": "lifestyle-bench-light-4x5", "label": "Lifestyle – bench, light (4:5)"}, {"value": "lifestyle-bench-dark-4x5", "label": "Lifestyle – bench, dark (4:5)"}, {"value": "lifestyle-benchpress-4x5", "label": "Lifestyle – bench press (4:5)"}, {"value": "lifestyle-cable-bench-16x9", "label": "Lifestyle – cable bench (16:9)"}, {"value": "lifestyle-towel-shoulder-4x5", "label": "Lifestyle – over the shoulder (4:5)"}, {"value": "lifestyle-gymbag-4x5", "label": "Lifestyle – in the gym bag (4:5)"}, {"value": "packaging-box-closed-front-1x1", "label": "Packaging – box closed, top (1:1)"}, {"value": "packaging-box-closed-34-4x5", "label": "Packaging – box closed, 3/4 (4:5)"}, {"value": "packaging-box-open-black-34-4x5", "label": "Packaging – box open, black towel (4:5)"}, {"value": "packaging-box-open-black-top-1x1", "label": "Packaging – box open from above, black (1:1)"}, {"value": "packaging-box-open-white-top-1x1", "label": "Packaging – box open from above, white (1:1)"}, {"value": "packaging-unboxing-hands-4x5", "label": "Packaging – unboxing hands (4:5)"}],
+      "default": "packaging-box-open-black-top-1x1"
+    },
+    { "type": "text", "id": "color_2", "label": "Colour 2 (option value)", "default": "White" },
+    { "type": "image_picker", "id": "image_2", "label": "Image colour 2 (square)" },
+    {
+      "type": "select",
+      "id": "fallback_2",
+      "label": "Bundled image colour 2",
+      "options": [{"value": "none", "label": "None"}, {"value": "packshot-black-flat-4x5", "label": "Packshot – black, flat (4:5)"}, {"value": "packshot-black-flip-open-4x5", "label": "Packshot – black, flipped open (4:5)"}, {"value": "packshot-black-cutout-1x1", "label": "Packshot – black cut-out (1:1)"}, {"value": "packshot-white-cutout-1x1", "label": "Packshot – white cut-out (1:1)"}, {"value": "detail-opening-grip-interior-3x4", "label": "Detail – opening with inner grip (3:4)"}, {"value": "detail-grip-dots-exterior-1x1", "label": "Detail – grip dots outside (1:1)"}, {"value": "detail-seam-black-1x1", "label": "Detail – seam, black (1:1)"}, {"value": "detail-magnet-concealed-1x1", "label": "Detail – concealed magnet, illustration (1:1)"}, {"value": "lifestyle-rack-magnet-4x5", "label": "Lifestyle – on the rack by magnets (4:5)"}, {"value": "lifestyle-bench-light-16x9", "label": "Lifestyle – bench, light (16:9)"}, {"value": "lifestyle-bench-light-4x5", "label": "Lifestyle – bench, light (4:5)"}, {"value": "lifestyle-bench-dark-4x5", "label": "Lifestyle – bench, dark (4:5)"}, {"value": "lifestyle-benchpress-4x5", "label": "Lifestyle – bench press (4:5)"}, {"value": "lifestyle-cable-bench-16x9", "label": "Lifestyle – cable bench (16:9)"}, {"value": "lifestyle-towel-shoulder-4x5", "label": "Lifestyle – over the shoulder (4:5)"}, {"value": "lifestyle-gymbag-4x5", "label": "Lifestyle – in the gym bag (4:5)"}, {"value": "packaging-box-closed-front-1x1", "label": "Packaging – box closed, top (1:1)"}, {"value": "packaging-box-closed-34-4x5", "label": "Packaging – box closed, 3/4 (4:5)"}, {"value": "packaging-box-open-black-34-4x5", "label": "Packaging – box open, black towel (4:5)"}, {"value": "packaging-box-open-black-top-1x1", "label": "Packaging – box open from above, black (1:1)"}, {"value": "packaging-box-open-white-top-1x1", "label": "Packaging – box open from above, white (1:1)"}, {"value": "packaging-unboxing-hands-4x5", "label": "Packaging – unboxing hands (4:5)"}],
+      "default": "packaging-box-open-white-top-1x1"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-3" },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 128
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 128
+    }
+  ],
+  "presets": [
+    {
+      "name": "TYROW what's in the box",
+      "blocks": [
+        { "type": "item", "settings": { "qty": "1×", "title": "TYROW Gym Towel – [color]", "text": "45 × 110 cm, folded to 27.5 × 22.5 cm" } },
+        { "type": "item", "settings": { "qty": "1×", "title": "Rigid gift box", "text": "Magnetic closure, approx. 30 × 25 × 6 cm (height preliminary)" } },
+        { "type": "item", "settings": { "qty": "–", "title": "[Insert card / care card – placeholder]", "text": "Confirmed with the final packaging" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

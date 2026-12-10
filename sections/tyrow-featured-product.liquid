@@ -1,0 +1,452 @@
+{%- comment -%}
+  TYROW featured product – floating cut-out on a light tile, colour pills that swap the cut-out,
+  real add to cart. Uses Dawn's <product-info>, variant picker, price and product form, so the
+  variant change, sold-out state, cart drawer and dynamic checkout behave exactly as on the PDP.
+
+  Stage images per colour: the first product image whose alt text contains #<colour>
+  (e.g. #black) → the variant image → the bundled cut-out (black/white) in /assets.
+{%- endcomment -%}
+{%- liquid
+  assign product = section.settings.product
+  assign placeholder = false
+  if product == blank
+    assign placeholder = true
+  endif
+  assign product_form_id = 'product-form-' | append: section.id
+
+  if placeholder
+    assign tyrow_color_position = '0'
+    assign tyrow_color_handles = 'black,white'
+    assign tyrow_active_color = 'black'
+  else
+    capture tyrow_color_info
+      render 'tyrow-color-info', product: product
+    endcapture
+    assign tyrow_color_info = tyrow_color_info | strip | split: ';'
+    assign tyrow_color_position = tyrow_color_info[0] | default: '0'
+    assign tyrow_color_handles = tyrow_color_info[1]
+    assign tyrow_active_color = tyrow_color_info[2]
+  endif
+  assign stage_handles = tyrow_color_handles | split: ','
+  if stage_handles.size == 0
+    assign stage_handles = 'default' | split: ','
+    assign tyrow_active_color = 'default'
+  endif
+
+  assign stage_tag = section.settings.stage_tag
+  if product.metafields.custom.dimensions != blank
+    assign stage_tag = product.metafields.custom.dimensions.value
+  endif
+-%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.625 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.625 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- unless placeholder -%}
+  {{ 'component-price.css' | asset_url | stylesheet_tag }}
+  {%- unless product.has_only_default_variant -%}
+    {{ 'component-product-variant-picker.css' | asset_url | stylesheet_tag }}
+    {{ 'component-swatch-input.css' | asset_url | stylesheet_tag }}
+    {{ 'component-swatch.css' | asset_url | stylesheet_tag }}
+  {%- endunless -%}
+  <script src="{{ 'product-info.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- endunless -%}
+
+<div
+  class="tyrow-featured color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handleize }}"
+  {% endif %}
+>
+  {%- unless placeholder -%}
+    <product-component view-event-payload="{{ product | standard_event_data: 'view' | escape }}">
+  {%- endunless -%}
+  <product-info
+    class="page-width tyrow-featured__grid"
+    data-section="{{ section.id }}"
+    data-product-id="{{ product.id }}"
+    data-update-url="false"
+    data-url="{{ product.url }}"
+  >
+    <div
+      class="tyrow-stage tyrow-featured__stage{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+      data-tyrow-color-scope
+      data-product-id="{{ product.id }}"
+      data-tyrow-color-position="{{ tyrow_color_position }}"
+      data-tyrow-active-color="{{ tyrow_active_color }}"
+    >
+      {%- for handle in stage_handles -%}
+        {%- liquid
+          assign stage_media = null
+          assign tag = '#' | append: handle
+          for media in product.media
+            assign alt_down = media.alt | downcase
+            if alt_down contains tag
+              assign stage_media = media
+              break
+            endif
+          endfor
+          if stage_media == null and tyrow_color_position != '0'
+            assign option_key = 'option' | append: tyrow_color_position
+            for variant in product.variants
+              assign variant_handle = variant[option_key] | handleize
+              if variant_handle == handle and variant.featured_media != null
+                assign stage_media = variant.featured_media
+                break
+              endif
+            endfor
+          endif
+          if stage_media == null and handle == 'default'
+            assign stage_media = product.featured_media
+          endif
+          assign stage_class = 'tyrow-stage__img'
+          if handle == tyrow_active_color
+            assign stage_class = 'tyrow-stage__img is-active'
+          endif
+        -%}
+        <div class="{{ stage_class }}" data-tyrow-color="{{ handle }}" data-tyrow-toggle="class">
+          {%- if stage_media != null -%}
+            {%- capture stage_alt -%}{% render 'tyrow-clean-alt', alt: stage_media.alt, product: product %}{%- endcapture -%}
+            {{
+              stage_media.preview_image
+              | image_url: width: 1600
+              | image_tag:
+                widths: '400, 600, 800, 1000, 1200, 1600',
+                sizes: '(min-width: 990px) 55vw, 90vw',
+                loading: 'lazy',
+                alt: stage_alt
+            }}
+          {%- elsif handle == 'white' -%}
+            {% render 'tyrow-image', fallback: 'packshot-white-cutout-1x1', sizes: '(min-width: 990px) 55vw, 90vw' %}
+          {%- else -%}
+            {% render 'tyrow-image', fallback: 'packshot-black-cutout-1x1', sizes: '(min-width: 990px) 55vw, 90vw' %}
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+      {%- if stage_tag != blank -%}
+        <span class="tyrow-stage__tag">{{ stage_tag | escape }}</span>
+      {%- endif -%}
+    </div>
+
+    <div
+      id="ProductInfo-{{ section.id }}"
+      class="tyrow-featured__info{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+      {% if settings.animations_reveal_on_scroll %}
+        style="--animation-order: 2;"
+      {% endif %}
+    >
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {% render block %}
+          {%- when 'eyebrow' -%}
+            <p class="tyrow-eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+          {%- when 'title' -%}
+            <h2 class="tyrow-h2 tyrow-featured__title" {{ block.shopify_attributes }}>
+              {%- if block.settings.heading != blank -%}
+                {{ block.settings.heading }}
+              {%- elsif placeholder -%}
+                {{ 'onboarding.product_title' | t }}
+              {%- else -%}
+                {{ product.title | escape }}
+              {%- endif -%}
+            </h2>
+          {%- when 'price' -%}
+            <div class="tyrow-price-block" {{ block.shopify_attributes }}>
+              <div class="tyrow-price-row">
+                {%- unless placeholder -%}
+                  <div id="price-{{ section.id }}" role="status">
+                    {%- render 'price',
+                      product: product,
+                      use_variant: true,
+                      show_badges: true,
+                      price_class: 'price--large'
+                    -%}
+                  </div>
+                {%- endunless -%}
+                {%- if block.settings.badge != blank -%}
+                  <span class="tyrow-ph-tag">{{ block.settings.badge | escape }}</span>
+                {%- endif -%}
+              </div>
+              {%- if block.settings.note != blank -%}
+                <p class="tyrow-tax-note">{{ block.settings.note }}</p>
+              {%- endif -%}
+            </div>
+          {%- when 'text' -%}
+            <div class="tyrow-body-l rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+          {%- when 'variant_picker' -%}
+            <div class="tyrow-featured__picker" {{ block.shopify_attributes }}>
+              {%- unless placeholder -%}
+                {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+              {%- endunless -%}
+              {%- if block.settings.color_hints != blank -%}
+                <div class="tyrow-color-hints" data-tyrow-color-scope data-product-id="{{ product.id }}" data-tyrow-color-position="{{ tyrow_color_position }}">
+                  {%- assign hint_lines = block.settings.color_hints | newline_to_br | split: '<br />' -%}
+                  {%- for line in hint_lines -%}
+                    {%- assign parts = line | split: '=' -%}
+                    {%- if parts.size > 1 -%}
+                      {%- assign hint_handle = parts[0] | strip | handleize -%}
+                      <p class="tyrow-swatch-hint" data-tyrow-color="{{ hint_handle }}" {% if hint_handle != tyrow_active_color %}hidden{% endif %}>
+                        {{- parts[1] | strip | escape -}}
+                      </p>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- when 'buy_buttons' -%}
+            <div class="tyrow-featured__actions">
+              {%- render 'buy-buttons',
+                block: block,
+                product: product,
+                product_form_id: product_form_id,
+                section_id: section.id,
+                show_pickup_availability: false
+              -%}
+              {%- if block.settings.details_label != blank -%}
+                <a
+                  class="button button--secondary tyrow-featured__details"
+                  {% if placeholder %}
+                    role="link" aria-disabled="true"
+                  {% else %}
+                    href="{{ product.url }}"
+                  {% endif %}
+                >
+                  {{- block.settings.details_label | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          {%- when 'check_list' -%}
+            <ul class="tyrow-check-list" {{ block.shopify_attributes }}>
+              {%- assign check_lines = block.settings.items | newline_to_br | split: '<br />' -%}
+              {%- for line in check_lines -%}
+                {%- assign line_text = line | strip -%}
+                {%- if line_text != blank -%}
+                  <li>{{ line_text | escape }}</li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </product-info>
+  {%- unless placeholder -%}
+    </product-component>
+  {%- endunless -%}
+</div>
+
+{% schema %}
+{
+  "name": "TYROW featured product",
+  "tag": "section",
+  "class": "section tyrow-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "eyebrow",
+      "name": "Eyebrow",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "The towel" }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "info": "Empty = product title. Use italic for the serif accent.",
+          "default": "TYROW Gym <em>Towel</em>"
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge next to the price",
+          "info": "Remove once the price is final.",
+          "default": "Price placeholder"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "note",
+          "label": "Note below the price",
+          "default": "Incl. VAT / small-business note (§19 UStG) – placeholder"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Microfiber suede with a soft, matte, suede-look surface. Double layer with flip function, flat silicone grip dots and concealed magnets.</p>"
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Colour picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "picker_type",
+          "label": "Type",
+          "options": [
+            { "value": "button", "label": "Pills" },
+            { "value": "dropdown", "label": "Dropdown" }
+          ],
+          "default": "button"
+        },
+        {
+          "type": "select",
+          "id": "swatch_shape",
+          "label": "Swatch",
+          "info": "Only used when the option values have Shopify colour swatches. 'None' keeps the pills.",
+          "options": [
+            { "value": "circle", "label": "Circle" },
+            { "value": "square", "label": "Square" },
+            { "value": "none", "label": "None" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "textarea",
+          "id": "color_hints",
+          "label": "Colour hints",
+          "info": "One line per colour: Colour = hint.",
+          "default": "Black = Black with white branding\nWhite = White with black branding"
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "Show dynamic checkout buttons",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "show_gift_card_recipient",
+          "label": "Show recipient form for gift cards",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "details_label",
+          "label": "Product page link label",
+          "default": "View details"
+        }
+      ]
+    },
+    {
+      "type": "check_list",
+      "name": "List",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "items",
+          "label": "Items (one per line)",
+          "default": "Delivered in a rigid gift box with magnetic closure\nFolded size 27.5 × 22.5 cm"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "text",
+      "id": "stage_tag",
+      "label": "Size tag on the image",
+      "info": "Replaced by the product metafield custom.dimensions when set.",
+      "default": "45 × 110 cm"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "default": "shop"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 72
+    }
+  ],
+  "presets": [
+    {
+      "name": "TYROW featured product",
+      "blocks": [
+        { "type": "eyebrow" },
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "text" },
+        { "type": "variant_picker" },
+        { "type": "buy_buttons" },
+        { "type": "check_list" }
+      ]
+    }
+  ]
+}
+{% endschema %}

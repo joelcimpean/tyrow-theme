@@ -1,0 +1,307 @@
+{%- comment -%}
+  TYROW "Complete the set" – on the product page:
+  1. the other colour(s) of the current product (follows the selected variant),
+  2. manually picked products (e.g. a Duo bundle – shows "Coming soon" while unavailable),
+  3. optional: Shopify complementary product recommendations (Search & Discovery app).
+{%- endcomment -%}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.625 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.625 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign tyrow_color_position = '0'
+  if product != blank and section.settings.show_other_colours
+    capture tyrow_color_info
+      render 'tyrow-color-info', product: product
+    endcapture
+    assign tyrow_color_info = tyrow_color_info | strip | split: ';'
+    assign tyrow_color_position = tyrow_color_info[0] | default: '0'
+    assign tyrow_color_handles = tyrow_color_info[1] | split: ','
+    assign tyrow_active_color = tyrow_color_info[2]
+  endif
+  assign hint_lines = section.settings.color_hints | newline_to_br | split: '<br />'
+
+  # The recommendations endpoint renders this section without a product context.
+  assign show_recommendations = false
+  if section.settings.use_recommendations
+    if product != blank or recommendations.performed
+      assign show_recommendations = true
+    endif
+  endif
+-%}
+
+<div
+  class="tyrow-complete color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handleize }}"
+  {% endif %}
+>
+  <div class="page-width tyrow-complete__grid">
+    <header class="tyrow-section-head tyrow-complete__head{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tyrow-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tyrow-h1">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.lead != blank -%}
+        <p class="tyrow-section-head__lead">{{ section.settings.lead }}</p>
+      {%- endif -%}
+    </header>
+
+    <div class="tyrow-complete__items">
+      <ul
+        class="tyrow-xsell-grid"
+        role="list"
+        data-tyrow-color-scope
+        data-tyrow-color-mode="other"
+        data-product-id="{{ product.id }}"
+        data-tyrow-color-position="{{ tyrow_color_position }}"
+      >
+        {%- if tyrow_color_position != '0' -%}
+          {%- assign option_key = 'option' | append: tyrow_color_position -%}
+          {%- for handle in tyrow_color_handles -%}
+            {%- liquid
+              assign other_variant = null
+              for variant in product.variants
+                assign variant_handle = variant[option_key] | handleize
+                if variant_handle == handle
+                  if other_variant == null or variant.available
+                    assign other_variant = variant
+                  endif
+                  if variant.available
+                    break
+                  endif
+                endif
+              endfor
+
+              assign other_media = null
+              assign tag = '#' | append: handle
+              for media in product.media
+                assign alt_down = media.alt | downcase
+                if alt_down contains tag
+                  assign other_media = media
+                  break
+                endif
+              endfor
+
+              assign color_value = other_variant[option_key]
+              assign other_title = product.title | append: ' – ' | append: color_value
+              assign other_button = section.settings.add_label | replace: '[color]', color_value
+
+              assign other_text = ''
+              for line in hint_lines
+                assign parts = line | split: '='
+                if parts.size > 1
+                  assign hint_handle = parts[0] | strip | handleize
+                  if hint_handle == handle
+                    assign other_text = parts[1] | strip
+                  endif
+                endif
+              endfor
+            -%}
+            {%- if other_variant != null -%}
+              <li
+                data-tyrow-color="{{ handle }}"
+                {% if handle == tyrow_active_color %}
+                  hidden
+                {% endif %}
+                {% if settings.animations_reveal_on_scroll %}
+                  class="scroll-trigger animate--slide-in"
+                {% endif %}
+              >
+                {% render 'tyrow-xsell-card',
+                  card_product: product,
+                  variant: other_variant,
+                  media: other_media,
+                  title: other_title,
+                  text: other_text,
+                  button_label: other_button,
+                  badge: section.settings.price_badge,
+                  form_suffix: other_variant.id,
+                  section_id: section.id
+                %}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- for extra_product in section.settings.products -%}
+          <li
+            {% if settings.animations_reveal_on_scroll %}
+              class="scroll-trigger animate--slide-in"
+              data-cascade
+              style="--animation-order: {{ forloop.index | plus: 1 }};"
+            {% endif %}
+          >
+            {%- capture extra_text -%}{{ extra_product.metafields.custom.short_text.value | default: section.settings.products_text }}{%- endcapture -%}
+            {% render 'tyrow-xsell-card',
+              card_product: extra_product,
+              text: extra_text,
+              badge: section.settings.price_badge,
+              form_suffix: extra_product.id,
+              section_id: section.id,
+              unavailable_label: section.settings.unavailable_label,
+              unavailable_text: section.settings.unavailable_text
+            %}
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if show_recommendations -%}
+        <product-recommendations
+          class="tyrow-xsell-recs"
+          data-url="{{ routes.product_recommendations_url }}?limit={{ section.settings.recommendations_limit }}&intent=complementary"
+          data-section-id="{{ section.id }}"
+          data-product-id="{{ product.id }}"
+        >
+          {%- if recommendations.performed and recommendations.products_count > 0 -%}
+            <ul class="tyrow-xsell-grid" role="list">
+              {%- for recommendation in recommendations.products -%}
+                <li>
+                  {% render 'tyrow-xsell-card',
+                    card_product: recommendation,
+                    form_suffix: recommendation.id,
+                    section_id: section.id,
+                    unavailable_label: section.settings.unavailable_label,
+                    unavailable_text: section.settings.unavailable_text
+                  %}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </product-recommendations>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "TYROW complete the set",
+  "tag": "section",
+  "class": "section tyrow-section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Complete the set" },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Use italic for the serif accent word.",
+      "default": "Black <em>and</em> white."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "lead",
+      "label": "Lead text",
+      "default": "Pair the other colour – or take both as a duo."
+    },
+    {
+      "type": "header",
+      "content": "Other colour of this product"
+    },
+    { "type": "checkbox", "id": "show_other_colours", "label": "Show the other colour", "default": true },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Button label",
+      "info": "[color] is replaced by the colour name.",
+      "default": "Add [color] to cart"
+    },
+    {
+      "type": "textarea",
+      "id": "color_hints",
+      "label": "Colour hints",
+      "info": "One line per colour: Colour = hint.",
+      "default": "Black = Black with white branding\nWhite = White with black branding"
+    },
+    {
+      "type": "text",
+      "id": "price_badge",
+      "label": "Badge next to prices",
+      "info": "Remove once prices are final.",
+      "default": "Price placeholder"
+    },
+    {
+      "type": "header",
+      "content": "More products"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Products (e.g. Duo bundle)",
+      "limit": 3
+    },
+    {
+      "type": "text",
+      "id": "products_text",
+      "label": "Text below the product title",
+      "info": "Product metafield custom.short_text is used when filled.",
+      "default": "One for the pad, one for the bag. Or one for a friend."
+    },
+    { "type": "text", "id": "unavailable_label", "label": "Button label when unavailable", "default": "Coming soon" },
+    { "type": "text", "id": "unavailable_text", "label": "Price text when unavailable", "default": "Price TBD" },
+    {
+      "type": "checkbox",
+      "id": "use_recommendations",
+      "label": "Also show complementary products",
+      "info": "Set them up in the Shopify Search & Discovery app.",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "recommendations_limit",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "label": "Complementary products to show",
+      "default": 2
+    },
+    { "type": "text", "id": "anchor", "label": "Anchor ID", "default": "complete" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-2" },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 128
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 128
+    }
+  ],
+  "presets": [
+    {
+      "name": "TYROW complete the set"
+    }
+  ]
+}
+{% endschema %}

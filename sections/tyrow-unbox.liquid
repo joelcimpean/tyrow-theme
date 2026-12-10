@@ -1,0 +1,266 @@
+{%- comment -%}
+  TYROW unbox chapter – closed / open / hands staircase, spec rows and a gift note card.
+{%- endcomment -%}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.625 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.625 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign steps = section.blocks | where: 'type', 'step'
+  assign specs = section.blocks | where: 'type', 'spec'
+-%}
+
+<div
+  class="tyrow-unbox color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handleize }}"
+  {% endif %}
+>
+  <div class="page-width">
+    <header class="tyrow-section-head tyrow-section-head--center{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tyrow-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tyrow-h1">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.lead != blank -%}
+        <p class="tyrow-section-head__lead">{{ section.settings.lead }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- if steps.size > 0 -%}
+      <ol class="tyrow-unbox__seq tyrow-snap-row" role="list">
+        {%- for block in steps -%}
+          <li
+            class="tyrow-unbox__step{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <div class="tyrow-media tyrow-media--4x5">
+              {% render 'tyrow-image',
+                image: block.settings.image,
+                fallback: block.settings.fallback_image,
+                sizes: '(min-width: 750px) 33vw, 78vw'
+              %}
+            </div>
+            <p class="tyrow-unbox__label">
+              {%- if block.settings.number != blank -%}
+                <span>{{ block.settings.number | escape }}</span>
+              {% endif -%}
+              {{ block.settings.title | escape }}
+            </p>
+            {%- if block.settings.text != blank -%}
+              <p class="tyrow-unbox__text">{{ block.settings.text }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ol>
+    {%- endif -%}
+
+    {%- if specs.size > 0 or section.settings.show_gift_card -%}
+      <div class="tyrow-gift color-{{ section.settings.gift_color_scheme }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+        {%- if specs.size > 0 -%}
+          <dl class="tyrow-spec-rows">
+            {%- for block in specs -%}
+              <div {{ block.shopify_attributes }}>
+                <dt>{{ block.settings.label | escape }}</dt>
+                <dd>
+                  {{ block.settings.value }}
+                  {%- if block.settings.note != blank %}
+                    <span class="tyrow-muted">{{ block.settings.note | escape }}</span>
+                  {%- endif -%}
+                </dd>
+              </div>
+            {%- endfor -%}
+          </dl>
+        {%- endif -%}
+
+        {%- if section.settings.show_gift_card -%}
+          <figure class="tyrow-gift-card color-{{ section.settings.card_color_scheme }}" aria-labelledby="GiftCardCaption-{{ section.id }}">
+            {%- if section.settings.gift_label != blank -%}
+              <p class="tyrow-gift-card__label">{{ section.settings.gift_label | escape }}</p>
+            {%- endif -%}
+            {%- if section.settings.gift_note != blank -%}
+              <blockquote class="tyrow-gift-card__note"><p>{{ section.settings.gift_note | escape }}</p></blockquote>
+            {%- endif -%}
+            {%- if section.settings.gift_sign != blank -%}
+              <p class="tyrow-gift-card__sign">{{ section.settings.gift_sign | escape }}</p>
+            {%- endif -%}
+            <figcaption id="GiftCardCaption-{{ section.id }}" class="tyrow-gift-card__cap">
+              {{- section.settings.gift_caption -}}
+            </figcaption>
+          </figure>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.button_label != blank -%}
+      <div class="tyrow-btn-row tyrow-btn-row--center">
+        <a
+          class="button button--primary"
+          {% if section.settings.button_link != blank %}
+            href="{{ section.settings.button_link }}"
+          {% else %}
+            role="link" aria-disabled="true"
+          {% endif %}
+        >
+          {{- section.settings.button_label | escape -}}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "TYROW unbox",
+  "tag": "section",
+  "class": "section tyrow-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Image step",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image (4:5)"
+        },
+        {
+          "type": "select",
+          "id": "fallback_image",
+          "label": "Bundled image (used while no image is selected)",
+          "options": [{"value": "none", "label": "None"}, {"value": "packshot-black-flat-4x5", "label": "Packshot – black, flat (4:5)"}, {"value": "packshot-black-flip-open-4x5", "label": "Packshot – black, flipped open (4:5)"}, {"value": "packshot-black-cutout-1x1", "label": "Packshot – black cut-out (1:1)"}, {"value": "packshot-white-cutout-1x1", "label": "Packshot – white cut-out (1:1)"}, {"value": "detail-opening-grip-interior-3x4", "label": "Detail – opening with inner grip (3:4)"}, {"value": "detail-grip-dots-exterior-1x1", "label": "Detail – grip dots outside (1:1)"}, {"value": "detail-seam-black-1x1", "label": "Detail – seam, black (1:1)"}, {"value": "detail-magnet-concealed-1x1", "label": "Detail – concealed magnet, illustration (1:1)"}, {"value": "lifestyle-rack-magnet-4x5", "label": "Lifestyle – on the rack by magnets (4:5)"}, {"value": "lifestyle-bench-light-16x9", "label": "Lifestyle – bench, light (16:9)"}, {"value": "lifestyle-bench-light-4x5", "label": "Lifestyle – bench, light (4:5)"}, {"value": "lifestyle-bench-dark-4x5", "label": "Lifestyle – bench, dark (4:5)"}, {"value": "lifestyle-benchpress-4x5", "label": "Lifestyle – bench press (4:5)"}, {"value": "lifestyle-cable-bench-16x9", "label": "Lifestyle – cable bench (16:9)"}, {"value": "lifestyle-towel-shoulder-4x5", "label": "Lifestyle – over the shoulder (4:5)"}, {"value": "lifestyle-gymbag-4x5", "label": "Lifestyle – in the gym bag (4:5)"}, {"value": "packaging-box-closed-front-1x1", "label": "Packaging – box closed, top (1:1)"}, {"value": "packaging-box-closed-34-4x5", "label": "Packaging – box closed, 3/4 (4:5)"}, {"value": "packaging-box-open-black-34-4x5", "label": "Packaging – box open, black towel (4:5)"}, {"value": "packaging-box-open-black-top-1x1", "label": "Packaging – box open from above, black (1:1)"}, {"value": "packaging-box-open-white-top-1x1", "label": "Packaging – box open from above, white (1:1)"}, {"value": "packaging-unboxing-hands-4x5", "label": "Packaging – unboxing hands (4:5)"}],
+          "default": "packaging-box-closed-34-4x5"
+        },
+        { "type": "text", "id": "number", "label": "Number", "default": "01" },
+        { "type": "text", "id": "title", "label": "Label", "default": "Closed" },
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "Matte black, rigid, magnetic closure."
+        }
+      ]
+    },
+    {
+      "type": "spec",
+      "name": "Spec row",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Box" },
+        { "type": "inline_richtext", "id": "value", "label": "Value", "default": "Rigid, magnetic closure" },
+        { "type": "text", "id": "note", "label": "Note (grey)" }
+      ]
+    }
+  ],
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Unbox" },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Use italic for the serif accent word.",
+      "default": "Made to be <em>unboxed.</em>"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "lead",
+      "label": "Lead text",
+      "default": "A rigid gift box with magnetic closure. Lift the lid – the towel is folded inside, ready to give."
+    },
+    {
+      "type": "header",
+      "content": "Gift note card"
+    },
+    { "type": "checkbox", "id": "show_gift_card", "label": "Show gift note card", "default": true },
+    { "type": "text", "id": "gift_label", "label": "Label", "default": "Gift note" },
+    { "type": "text", "id": "gift_note", "label": "Sample note (serif italic)", "default": "For every set, every session." },
+    { "type": "text", "id": "gift_sign", "label": "Signature", "default": "– your words here" },
+    {
+      "type": "inline_richtext",
+      "id": "gift_caption",
+      "label": "Caption",
+      "default": "Sample note. Add your own in the cart. [How gift notes are included – placeholder]"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Give it as a gift" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "text", "id": "anchor", "label": "Anchor ID", "default": "unbox" },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Section", "default": "scheme-2" },
+    { "type": "color_scheme", "id": "gift_color_scheme", "label": "Spec panel", "default": "scheme-3" },
+    { "type": "color_scheme", "id": "card_color_scheme", "label": "Gift note card", "default": "scheme-2" },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 128
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 128
+    }
+  ],
+  "presets": [
+    {
+      "name": "TYROW unbox",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": { "fallback_image": "packaging-box-closed-34-4x5", "number": "01", "title": "Closed", "text": "Matte black, rigid, magnetic closure." }
+        },
+        {
+          "type": "step",
+          "settings": { "fallback_image": "packaging-box-open-black-34-4x5", "number": "02", "title": "Open", "text": "The towel, folded to 27.5 × 22.5 cm." }
+        },
+        {
+          "type": "step",
+          "settings": { "fallback_image": "packaging-unboxing-hands-4x5", "number": "03", "title": "Yours", "text": "Or theirs. Ready to give as it is." }
+        },
+        { "type": "spec", "settings": { "label": "Box", "value": "Rigid, magnetic closure" } },
+        { "type": "spec", "settings": { "label": "Outer size", "value": "approx. 30 × 25 × 6 cm", "note": "(height preliminary)" } },
+        { "type": "spec", "settings": { "label": "Inside", "value": "1 TYROW Gym Towel, Black or White" } },
+        { "type": "spec", "settings": { "label": "Folded towel", "value": "27.5 × 22.5 cm" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

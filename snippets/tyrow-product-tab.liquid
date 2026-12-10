@@ -1,0 +1,86 @@
+{%- doc -%}
+  Accordion tab for main-product, filled from the product description or a product metafield
+  (namespace "custom"), with a fallback text for empty metafields and optional spec rows
+  ("Label | Value", one per line; {dimensions} and {material} read the metafields).
+
+  @param {object} product - The product.
+  @param {object} block - The tyrow_metafield_tab block.
+  @param {string} section_id - The section id, used for unique element ids.
+
+  @example
+  {% render 'tyrow-product-tab', product: product, block: block, section_id: section.id %}
+{%- enddoc -%}
+{%- liquid
+  assign tab_source = block.settings.source
+  assign tab_field = nil
+  assign tab_has_content = false
+  if tab_source == 'description'
+    if product.description != blank
+      assign tab_has_content = true
+    endif
+  elsif tab_source != 'none'
+    assign tab_field = product.metafields.custom[tab_source]
+    if tab_field != blank and tab_field.value != blank
+      assign tab_has_content = true
+    endif
+  endif
+
+  assign tab_dims = block.settings.dimensions_fallback
+  assign dims_field = product.metafields.custom.dimensions
+  if dims_field != blank and dims_field.value != blank
+    assign tab_dims = dims_field.value | strip_html
+  endif
+
+  assign tab_material = block.settings.material_fallback
+  assign material_field = product.metafields.custom.material
+  if material_field != blank and material_field.value != blank
+    assign tab_material = material_field.value | strip_html | strip_newlines
+  endif
+-%}
+<div class="product__accordion accordion quick-add-hidden tyrow-accordion" {{ block.shopify_attributes }}>
+  <details
+    id="Details-{{ block.id }}-{{ section_id }}"
+    {% if block.settings.open_by_default %}
+      open
+    {% endif %}
+  >
+    <summary>
+      <div class="summary__title">
+        <h2 class="h4 accordion__title">{{ block.settings.heading | escape }}</h2>
+      </div>
+      {{- 'icon-caret.svg' | inline_asset_content -}}
+    </summary>
+    <div class="accordion__content rte" id="ProductAccordion-{{ block.id }}-{{ section_id }}">
+      {%- if tab_has_content -%}
+        {%- if tab_source == 'description' -%}
+          {{ product.description }}
+        {%- else -%}
+          {% render 'tyrow-metafield', metafield: tab_field %}
+        {%- endif -%}
+      {%- elsif block.settings.fallback != blank -%}
+        {{ block.settings.fallback }}
+      {%- endif -%}
+
+      {%- if block.settings.spec_rows != blank -%}
+        {%- assign spec_lines = block.settings.spec_rows | newline_to_br | split: '<br />' -%}
+        <dl class="tyrow-spec-list">
+          {%- for line in spec_lines -%}
+            {%- assign spec_parts = line | split: '|' -%}
+            {%- if spec_parts.size > 1 -%}
+              {%- assign spec_value = spec_parts[1] | strip -%}
+              {%- if spec_value == '{dimensions}' -%}
+                {%- assign spec_value = tab_dims -%}
+              {%- elsif spec_value == '{material}' -%}
+                {%- assign spec_value = tab_material -%}
+              {%- endif -%}
+              <div>
+                <dt>{{ spec_parts[0] | strip | escape }}</dt>
+                <dd>{{ spec_value | escape }}</dd>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </dl>
+      {%- endif -%}
+    </div>
+  </details>
+</div>

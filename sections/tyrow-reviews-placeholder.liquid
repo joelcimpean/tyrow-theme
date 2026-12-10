@@ -1,0 +1,147 @@
+{%- comment -%}
+  TYROW reviews placeholder – grey bars, clearly labelled. No ratings, stars or quotes are shown
+  until real reviews exist. When a reviews app is installed, add its app block to this section
+  (blocks → Apps) – the placeholder cards are hidden automatically as soon as an app block exists.
+{%- endcomment -%}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.625 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.625 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- assign app_blocks = section.blocks | where: 'type', '@app' -%}
+
+<div
+  class="tyrow-reviews color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handleize }}"
+  {% endif %}
+>
+  <div class="page-width">
+    <header class="tyrow-section-head tyrow-section-head--split{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="tyrow-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="tyrow-h1">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
+      {%- if app_blocks.size == 0 and section.settings.note != blank -%}
+        <p class="tyrow-muted">{{ section.settings.note }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- if app_blocks.size > 0 -%}
+      <div class="tyrow-reviews__app">
+        {%- for block in app_blocks -%}
+          {% render block %}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      {%- comment -%} Reviews app block goes here: Theme editor → this section → Add block → Apps. {%- endcomment -%}
+      <ul class="tyrow-review-grid" role="list">
+        {%- for i in (1..section.settings.cards) -%}
+          {%- assign mod = forloop.index | modulo: 3 -%}
+          <li
+            class="tyrow-review-card{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <p class="tyrow-review-card__label">{{ section.settings.card_label | escape }}</p>
+            <span class="tyrow-bar" style="width: {% if mod == 1 %}60{% elsif mod == 2 %}50{% else %}70{% endif %}%;"></span>
+            <span class="tyrow-bar" style="width: 100%;"></span>
+            <span class="tyrow-bar" style="width: {% if mod == 1 %}90{% elsif mod == 2 %}70{% else %}85{% endif %}%;"></span>
+            {%- unless mod == 2 -%}
+              <span class="tyrow-bar" style="width: {% if mod == 1 %}40{% else %}30{% endif %}%;"></span>
+            {%- endunless -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "TYROW reviews placeholder",
+  "tag": "section",
+  "class": "section tyrow-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "blocks": [
+    { "type": "@app" }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows labelled grey placeholder cards – no ratings or quotes. Add your reviews app's block to this section; the placeholders then disappear."
+    },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Reviews" },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Use italic for the serif accent word.",
+      "default": "In their <em>words.</em>"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "note",
+      "label": "Note",
+      "default": "Reviews app block – placeholder. Reviews appear here after launch."
+    },
+    { "type": "text", "id": "card_label", "label": "Card label", "default": "Review placeholder" },
+    {
+      "type": "range",
+      "id": "cards",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "label": "Placeholder cards",
+      "default": 3
+    },
+    { "type": "text", "id": "anchor", "label": "Anchor ID", "default": "reviews" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 128
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 128
+    }
+  ],
+  "presets": [
+    {
+      "name": "TYROW reviews placeholder"
+    }
+  ]
+}
+{% endschema %}

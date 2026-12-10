@@ -1,0 +1,223 @@
+{%- comment -%}
+  TYROW hero – 21:9 banner on desktop with the copy placed on the empty wall on the right
+  (from 1200px), stacked copy + 4:5 image on mobile, stacked copy + cropped banner on tablet.
+  Empty image settings fall back to the bundled studio images in /assets.
+{%- endcomment -%}
+{%- liquid
+  assign desktop_image = section.settings.image_desktop
+  assign mobile_image = section.settings.image_mobile | default: section.settings.image_desktop
+  assign heading_tag = section.settings.heading_tag | default: 'h1'
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .tyrow-hero {
+    --tyrow-hero-copy-start: {{ section.settings.copy_start }}%;
+    --tyrow-hero-focus-x: {{ section.settings.focus_x }}%;
+  }
+{%- endstyle -%}
+
+<div class="tyrow-hero color-{{ section.settings.color_scheme }} gradient">
+  <div class="tyrow-hero__media">
+    <picture>
+      {%- if desktop_image != blank -%}
+        <source
+          media="(min-width: 750px)"
+          srcset="
+            {%- for w in (1..6) -%}
+              {%- assign width = w | times: 500 | plus: 500 -%}
+              {%- if width <= desktop_image.width -%}
+                {{ desktop_image | image_url: width: width }} {{ width }}w,
+              {%- endif -%}
+            {%- endfor -%}
+            {{ desktop_image | image_url }} {{ desktop_image.width }}w
+          "
+          sizes="100vw"
+          width="{{ desktop_image.width }}"
+          height="{{ desktop_image.height }}"
+        >
+      {%- else -%}
+        <source
+          media="(min-width: 750px)"
+          srcset="{{ 'tyrow-banner-hero-light-textright-21x9.webp' | asset_url }}"
+          width="2400"
+          height="1029"
+        >
+      {%- endif -%}
+      {%- if section.settings.image_mobile != blank or desktop_image != blank -%}
+        {%- capture hero_alt -%}{% render 'tyrow-clean-alt', alt: mobile_image.alt %}{%- endcapture -%}
+        {{
+          mobile_image
+          | image_url: width: 1500
+          | image_tag:
+            class: 'tyrow-hero__img',
+            widths: '375, 550, 750, 1000, 1250, 1500',
+            sizes: '100vw',
+            loading: 'eager',
+            fetchpriority: 'high',
+            alt: hero_alt
+        }}
+      {%- else -%}
+        {% render 'tyrow-image',
+          fallback: 'lifestyle-bench-light-4x5',
+          class: 'tyrow-hero__img',
+          eager: true,
+          alt: section.settings.fallback_alt
+        %}
+      {%- endif -%}
+    </picture>
+  </div>
+
+  <div class="tyrow-hero__content">
+    <div class="tyrow-hero__copy">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tyrow-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <{{ heading_tag }} class="tyrow-display tyrow-hero__heading">{{ section.settings.heading }}</{{ heading_tag }}>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <p class="tyrow-hero__lead">{{ section.settings.text }}</p>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank or section.settings.link_label != blank -%}
+        <div class="tyrow-btn-row">
+          {%- if section.settings.button_label != blank -%}
+            <a
+              class="button button--primary"
+              {% if section.settings.button_link != blank %}
+                href="{{ section.settings.button_link }}"
+              {% else %}
+                role="link" aria-disabled="true"
+              {% endif %}
+            >
+              {{- section.settings.button_label | escape -}}
+            </a>
+          {%- endif -%}
+          {%- if section.settings.link_label != blank -%}
+            <a class="tyrow-text-link" href="{{ section.settings.link_url | default: '#' | escape }}">
+              {{- section.settings.link_label | escape -}}
+              {% render 'tyrow-icon', icon: 'arrow_down', class: 'tyrow-icon--sm' %}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "TYROW hero",
+  "tag": "section",
+  "class": "section tyrow-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image_desktop",
+      "label": "Desktop image (21:9)",
+      "info": "Keep the right ~45% calm (empty wall) – the copy sits there from 1200px. Empty = bundled studio banner."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Mobile image (4:5)",
+      "info": "Shown below 750px. Empty = bundled 4:5 bench image (or the desktop image if only that is set)."
+    },
+    {
+      "type": "text",
+      "id": "fallback_alt",
+      "label": "Alt text of the bundled image",
+      "default": "White TYROW towel lying flat on a black weight bench in a bright concrete studio"
+    },
+    {
+      "type": "range",
+      "id": "copy_start",
+      "min": 40,
+      "max": 70,
+      "step": 1,
+      "unit": "%",
+      "label": "Desktop: copy starts at",
+      "default": 57
+    },
+    {
+      "type": "range",
+      "id": "focus_x",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Tablet: horizontal image focus",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "TYROW Gym Towel · Black / White"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Use italic for the serif accent word.",
+      "default": "Built for the <em>bench.</em>"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "options": [
+        { "value": "h1", "label": "H1 (homepage)" },
+        { "value": "h2", "label": "H2" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "Double-layer microfiber suede that lies flat, grips the pad and flips to a clean side."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Secondary link label",
+      "default": "See the flip"
+    },
+    {
+      "type": "text",
+      "id": "link_url",
+      "label": "Secondary link (URL or #anchor)",
+      "default": "#flip"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "TYROW hero"
+    }
+  ]
+}
+{% endschema %}

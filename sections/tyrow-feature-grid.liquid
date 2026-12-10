@@ -1,0 +1,163 @@
+{%- comment -%}
+  TYROW feature grid ("Up close") – square detail images with captions.
+  Desktop: rows of 3 + 2 (6-column grid), tablet: 2 columns, mobile: 1 column.
+{%- endcomment -%}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.625 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.625 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="tyrow-features color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div class="page-width">
+    <header class="tyrow-section-head tyrow-section-head--center{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tyrow-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tyrow-h1">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+    </header>
+
+    <div class="tyrow-feature-grid">
+      {%- for block in section.blocks -%}
+        <figure
+          class="tyrow-feature{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+          {{ block.shopify_attributes }}
+          {% if settings.animations_reveal_on_scroll %}
+            data-cascade
+            style="--animation-order: {{ forloop.index | modulo: 3 }};"
+          {% endif %}
+        >
+          <div class="tyrow-media tyrow-media--1x1">
+            {% render 'tyrow-image',
+              image: block.settings.image,
+              fallback: block.settings.fallback_image,
+              sizes: '(min-width: 990px) 50vw, (min-width: 640px) 50vw, 100vw'
+            %}
+          </div>
+          <figcaption>
+            {%- if block.settings.title != blank -%}
+              <strong>{{ block.settings.title | escape }}</strong>
+            {% endif -%}
+            {{ block.settings.text }}
+          </figcaption>
+        </figure>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.fine_print != blank -%}
+      <p class="tyrow-fine-print tyrow-fine-print--center">{{ section.settings.fine_print }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "TYROW feature grid",
+  "tag": "section",
+  "class": "section tyrow-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 10,
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image (square crop)" },
+        {
+          "type": "select",
+          "id": "fallback_image",
+          "label": "Bundled image (used while no image is selected)",
+          "options": [{"value": "none", "label": "None"}, {"value": "packshot-black-flat-4x5", "label": "Packshot – black, flat (4:5)"}, {"value": "packshot-black-flip-open-4x5", "label": "Packshot – black, flipped open (4:5)"}, {"value": "packshot-black-cutout-1x1", "label": "Packshot – black cut-out (1:1)"}, {"value": "packshot-white-cutout-1x1", "label": "Packshot – white cut-out (1:1)"}, {"value": "detail-opening-grip-interior-3x4", "label": "Detail – opening with inner grip (3:4)"}, {"value": "detail-grip-dots-exterior-1x1", "label": "Detail – grip dots outside (1:1)"}, {"value": "detail-seam-black-1x1", "label": "Detail – seam, black (1:1)"}, {"value": "detail-magnet-concealed-1x1", "label": "Detail – concealed magnet, illustration (1:1)"}, {"value": "lifestyle-rack-magnet-4x5", "label": "Lifestyle – on the rack by magnets (4:5)"}, {"value": "lifestyle-bench-light-16x9", "label": "Lifestyle – bench, light (16:9)"}, {"value": "lifestyle-bench-light-4x5", "label": "Lifestyle – bench, light (4:5)"}, {"value": "lifestyle-bench-dark-4x5", "label": "Lifestyle – bench, dark (4:5)"}, {"value": "lifestyle-benchpress-4x5", "label": "Lifestyle – bench press (4:5)"}, {"value": "lifestyle-cable-bench-16x9", "label": "Lifestyle – cable bench (16:9)"}, {"value": "lifestyle-towel-shoulder-4x5", "label": "Lifestyle – over the shoulder (4:5)"}, {"value": "lifestyle-gymbag-4x5", "label": "Lifestyle – in the gym bag (4:5)"}, {"value": "packaging-box-closed-front-1x1", "label": "Packaging – box closed, top (1:1)"}, {"value": "packaging-box-closed-34-4x5", "label": "Packaging – box closed, 3/4 (4:5)"}, {"value": "packaging-box-open-black-34-4x5", "label": "Packaging – box open, black towel (4:5)"}, {"value": "packaging-box-open-black-top-1x1", "label": "Packaging – box open from above, black (1:1)"}, {"value": "packaging-box-open-white-top-1x1", "label": "Packaging – box open from above, white (1:1)"}, {"value": "packaging-unboxing-hands-4x5", "label": "Packaging – unboxing hands (4:5)"}],
+          "default": "detail-grip-dots-exterior-1x1"
+        },
+        { "type": "text", "id": "title", "label": "Title (bold)", "default": "Grip dots, outside." },
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "Flat silicone dots, meant to reduce slipping on smooth pads."
+        }
+      ]
+    }
+  ],
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Up close" },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Use italic for the serif accent word.",
+      "default": "Every detail, <em>considered.</em>"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "fine_print",
+      "label": "Fine print",
+      "default": "Dot layout shown is an assumption – final dot layout confirmed with the production sample."
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 128
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 128
+    }
+  ],
+  "presets": [
+    {
+      "name": "TYROW feature grid",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": { "fallback_image": "detail-grip-dots-exterior-1x1", "title": "Grip dots, outside.", "text": "Flat silicone dots, meant to reduce slipping on smooth pads." }
+        },
+        {
+          "type": "feature",
+          "settings": { "fallback_image": "detail-opening-grip-interior-3x4", "title": "The opening.", "text": "One short end stays open, so the top layer can flip. Dots inside keep the grip." }
+        },
+        {
+          "type": "feature",
+          "settings": { "fallback_image": "detail-seam-black-1x1", "title": "The seam.", "text": "Microfiber suede with a soft, matte surface." }
+        },
+        {
+          "type": "feature",
+          "settings": { "fallback_image": "detail-magnet-concealed-1x1", "title": "Concealed magnets.", "text": "Sewn into the fabric – opened here for illustration only, not visible on the finished towel." }
+        },
+        {
+          "type": "feature",
+          "settings": { "fallback_image": "lifestyle-rack-magnet-4x5", "title": "On the rack.", "text": "Attach it to a suitable steel frame between sets – it stays within reach." }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
