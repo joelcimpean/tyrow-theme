@@ -859,3 +859,127 @@
     margin-bottom: 0;
   }
 }
+
+/* ---------- Sticky add to cart (mobile) ---------- */
+.tyrow-sticky-atc-section {
+  margin: 0;
+}
+
+.tyrow-sticky-atc-spacer {
+  height: 0;
+}
+
+.tyrow-sticky-atc {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2; /* below the sticky header (3), so the open mobile menu covers the bar */
+  display: block;
+  background: rgba(var(--color-background), 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid rgb(var(--color-border-subtle));
+  padding: 1rem var(--tyrow-gutter) calc(1rem + env(safe-area-inset-bottom));
+  transform: translateY(110%);
+  visibility: hidden;
+}
+
+.tyrow-sticky-atc.is-visible {
+  transform: none;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tyrow-sticky-atc {
+    transition: transform var(--tyrow-dur-slow) var(--tyrow-ease-out), visibility 0s linear var(--tyrow-dur-slow);
+  }
+
+  .tyrow-sticky-atc.is-visible {
+    transition: transform var(--tyrow-dur-slow) var(--tyrow-ease-out), visibility 0s;
+  }
+}
+
+.tyrow-sticky-atc__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--tyrow-s-3);
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.tyrow-sticky-atc__thumb {
+  position: relative;
+  width: 4.4rem;
+  height: 4.4rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--tyrow-r-xs);
+  background: rgb(242, 242, 242);
+}
+
+.tyrow-sticky-atc__img {
+  grid-area: 1 / 1;
+  display: none;
+}
+
+.tyrow-sticky-atc__img.is-active {
+  display: block;
+}
+
+.tyrow-sticky-atc__img img {
+  display: block;
+  width: 6.6rem;
+  max-width: none;
+  height: auto;
+}
+
+.tyrow-sticky-atc__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tyrow-sticky-atc__title {
+  margin: 0;
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: rgb(var(--color-foreground));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tyrow-sticky-atc__meta {
+  margin: 0.2rem 0 0;
+  font-size: var(--tyrow-t-micro);
+  line-height: 1.3;
+  color: rgb(var(--color-foreground));
+}
+
+.tyrow-sticky-atc__button.button {
+  flex: none;
+  min-height: 4.4rem;
+  min-width: 0;
+  padding: 0 2rem;
+}
+
+.tyrow-sticky-atc__button.is-unavailable {
+  background-color: rgb(var(--color-fill-subtle));
+  color: rgb(var(--color-secondary-text));
+}
+
+@media screen and (max-width: 749px) {
+  /* Keeps the footer's last line reachable above the bar */
+  .tyrow-sticky-atc-spacer {
+    height: 7.2rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .tyrow-sticky-atc {
+    display: none;
+  }
+}

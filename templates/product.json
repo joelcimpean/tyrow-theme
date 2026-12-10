@@ -266,6 +266,16 @@
     "complete": {
       "type": "tyrow-complete-the-set",
       "settings": {}
+    },
+    "sticky_atc": {
+      "type": "tyrow-sticky-atc",
+      "settings": {
+        "show_thumbnail": true,
+        "price_note": "(placeholder)",
+        "button_label": "",
+        "region_label": "Quick add to cart",
+        "color_scheme": "scheme-1"
+      }
     }
   },
   "order": [
@@ -273,6 +283,7 @@
     "up_close",
     "in_the_box",
     "reviews",
-    "complete"
+    "complete",
+    "sticky_atc"
   ]
 }

@@ -26,7 +26,8 @@ Setup for the store (in German): **[SETUP.md](SETUP.md)**.
 
 Custom sections: `tyrow-hero`, `tyrow-statement`, `tyrow-featured-product`, `tyrow-flip-steps`,
 `tyrow-detail-cards`, `tyrow-image-text`, `tyrow-unbox`, `tyrow-social-grid`, `tyrow-feature-grid`,
-`tyrow-box-contents`, `tyrow-reviews-placeholder`, `tyrow-complete-the-set`.
+`tyrow-box-contents`, `tyrow-reviews-placeholder`, `tyrow-complete-the-set`, `tyrow-sticky-atc`
+(mobile add-to-cart bar, `assets/tyrow-sticky-atc.js`).
 
 ## Variant media convention
 

@@ -205,7 +205,11 @@ einstellbar. Wie Notizen beim Packen beigelegt werden, ist noch offen (siehe Pla
 - **Produktseite**: Farbwechsel Black/White → Galerie zeigt nur die Bilder der Farbe,
   Farbhinweis wechselt, „What's in the box“-Bild wechselt, „Complete the set“ zeigt die andere Farbe.
 - **In den Warenkorb** auf Start- und Produktseite → Drawer öffnet sich, Geschenknotiz sichtbar.
-- **Mobil** (Vorschau-Umschalter oben): Galerie wischen, Karten-Reihen wischen.
+- **Mobil** (Vorschau-Umschalter oben): Galerie wischen, Karten-Reihen wischen. Auf der Produktseite
+  erscheint nach dem Scrollen am unteren Rand die Kaufleiste (Bild der gewählten Farbe, Titel, Preis,
+  „Add to cart“). Sie legt die im Produktformular gewählte Variante und Menge in den Warenkorb; ist die
+  Variante nicht verfügbar, springt sie zurück zur Farbauswahl. Ein- und ausschalten: Sektion
+  *TYROW sticky add to cart* in der Produktvorlage.
 
 Bilder in den TYROW-Sektionen: Solange im Editor kein Bild gewählt ist, nutzt das Theme die
 mitgelieferten Studio-Bilder. Für beste Ladezeiten die Bilder im Editor einmal auswählen bzw.
@@ -226,7 +230,7 @@ im Theme-Editor ändern.
 | Wo | Platzhalter | Ersetzen durch |
 |---|---|---|
 | Ankündigungsleiste | „[Shipping offer – placeholder]“ | Versandangebot oder entfernen |
-| Startseite und Produktseite, Preis | Etikett „Price placeholder“ | Etikett entfernen, wenn der Preis final ist (Startseite: Block *Price* → Feld „Badge next to the price“ leeren; Produktseite: Block *TYROW note* „Price placeholder“ löschen; *Complete the set* → *Price badge*) |
+| Startseite und Produktseite, Preis | Etikett „Price placeholder“ | Etikett entfernen, wenn der Preis final ist (Startseite: Block *Price* → Feld „Badge next to the price“ leeren; Produktseite: Block *TYROW note* „Price placeholder“ löschen; *Complete the set* → *Price badge*; mobile Kaufleiste *TYROW sticky add to cart* → „Note after the price“ leeren) |
 | Startseite und Produktseite | „Incl. VAT / small-business note (§19 UStG) – placeholder“ | Steuerhinweis je nach Status (Kleinunternehmer oder „inkl. MwSt.“, englisch formuliert) |
 | Produktseite, Tab *Care*; FAQ „How do I care for it?“ | „[Care instructions confirmed with final sample]“ | Pflegehinweise nach Musterfreigabe (Metafeld `custom.care` bzw. FAQ-Zeile) |
 | Produktseite, Tab *Shipping & returns*; FAQ „Shipping“ / „Returns“ | „[Shipping times …]“, „[Return policy – placeholder]“ | echte Angaben (Metafeld `custom.shipping_returns`, FAQ-Zeilen) |

@@ -1,0 +1,185 @@
+{%- comment -%}
+  TYROW sticky add-to-cart bar (mobile, below 750px).
+  Appears once the add-to-cart button of the main product section has scrolled out of view at the
+  top. The button submits the main product form (same variant, quantity and properties); when the
+  selected variant is unavailable it scrolls back to the variant picker instead.
+  Thumbnail, colour name and price follow the selected variant (assets/tyrow-sticky-atc.js and the
+  colour scope in assets/tyrow.js). Hidden while the cart drawer is open.
+{%- endcomment -%}
+{%- if product != blank -%}
+  {%- liquid
+    capture tyrow_color_info
+      render 'tyrow-color-info', product: product
+    endcapture
+    assign tyrow_color_info = tyrow_color_info | strip | split: ';'
+    assign tyrow_color_position = tyrow_color_info[0] | default: '0'
+    assign tyrow_active_color = tyrow_color_info[2]
+    assign current_variant = product.selected_or_first_available_variant
+
+    if tyrow_color_position != '0'
+      assign thumb_handles = tyrow_color_info[1] | split: ','
+      assign option_index = tyrow_color_position | minus: 1
+      assign color_name = current_variant.options[option_index]
+    else
+      assign thumb_handles = 'default' | split: ','
+      assign color_name = ''
+    endif
+  -%}
+
+  <script src="{{ 'tyrow-sticky-atc.js' | asset_url }}" defer="defer"></script>
+
+  <div class="tyrow-sticky-atc-spacer" aria-hidden="true"></div>
+
+  <tyrow-sticky-atc
+    class="tyrow-sticky-atc color-{{ section.settings.color_scheme }}"
+    data-product-id="{{ product.id }}"
+    aria-hidden="true"
+    inert
+  >
+    <aside class="tyrow-sticky-atc__inner" aria-label="{{ section.settings.region_label | escape }}">
+      {%- if section.settings.show_thumbnail -%}
+        <span
+          class="tyrow-sticky-atc__thumb"
+          data-tyrow-color-scope
+          data-product-id="{{ product.id }}"
+          data-tyrow-color-position="{{ tyrow_color_position }}"
+        >
+          {%- for handle in thumb_handles -%}
+            {%- liquid
+              assign thumb_media = nil
+              assign tag = '#' | append: handle
+              if handle != 'default'
+                for media in product.media
+                  assign alt_down = media.alt | downcase
+                  if alt_down contains tag
+                    assign thumb_media = media
+                    break
+                  endif
+                endfor
+                if thumb_media == nil
+                  assign option_key = 'option' | append: tyrow_color_position
+                  for variant in product.variants
+                    assign variant_handle = variant[option_key] | handleize
+                    if variant_handle == handle and variant.featured_media != nil
+                      assign thumb_media = variant.featured_media
+                      break
+                    endif
+                  endfor
+                endif
+              endif
+              if thumb_media == nil
+                assign thumb_media = current_variant.featured_media | default: product.featured_media
+              endif
+              assign thumb_class = 'tyrow-sticky-atc__img'
+              if handle == tyrow_active_color or handle == 'default'
+                assign thumb_class = 'tyrow-sticky-atc__img is-active'
+              endif
+            -%}
+            <span class="{{ thumb_class }}" data-tyrow-color="{{ handle }}" data-tyrow-toggle="class">
+              {%- if thumb_media != nil -%}
+                {{
+                  thumb_media.preview_image
+                  | image_url: width: 120
+                  | image_tag: widths: '60, 120', sizes: '44px', loading: 'lazy', alt: ''
+                }}
+              {%- elsif handle == 'white' -%}
+                {% render 'tyrow-image', fallback: 'packshot-white-cutout-1x1', sizes: '44px', decorative: true %}
+              {%- else -%}
+                {% render 'tyrow-image', fallback: 'packshot-black-cutout-1x1', sizes: '44px', decorative: true %}
+              {%- endif -%}
+            </span>
+          {%- endfor -%}
+        </span>
+      {%- endif -%}
+
+      <div
+        class="tyrow-sticky-atc__info"
+        data-tyrow-color-scope
+        data-product-id="{{ product.id }}"
+        data-tyrow-color-position="{{ tyrow_color_position }}"
+      >
+        <p class="tyrow-sticky-atc__title">{{ product.title | escape }}</p>
+        <p class="tyrow-sticky-atc__meta">
+          {%- if color_name != blank -%}
+            <span data-tyrow-color-name>{{ color_name | escape }}</span>
+            <span aria-hidden="true"> · </span>
+          {%- endif -%}
+          <span data-tyrow-sticky-price>{{ current_variant.price | money }}</span>
+          {%- if section.settings.price_note != blank %}
+            <span class="tyrow-muted">{{ section.settings.price_note | escape }}</span>
+          {%- endif -%}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="button button--primary tyrow-sticky-atc__button"
+        data-tyrow-sticky-button
+        {% if section.settings.button_label != blank %}
+          data-has-custom-label
+        {% endif %}
+      >
+        {%- if section.settings.button_label != blank -%}
+          {{ section.settings.button_label | escape }}
+        {%- elsif current_variant.available -%}
+          {{ 'products.product.add_to_cart' | t }}
+        {%- else -%}
+          {{ 'products.product.sold_out' | t }}
+        {%- endif -%}
+      </button>
+    </aside>
+  </tyrow-sticky-atc>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "TYROW sticky add to cart",
+  "tag": "section",
+  "class": "section tyrow-sticky-atc-section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Mobile only (below 750px). Appears when the add-to-cart button of the main product section scrolls out of view and submits that form."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_thumbnail",
+      "label": "Show thumbnail of the selected colour",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "price_note",
+      "label": "Note after the price",
+      "info": "Remove once the price is final.",
+      "default": "(placeholder)"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "info": "Leave empty to use the label of the main add-to-cart button."
+    },
+    {
+      "type": "text",
+      "id": "region_label",
+      "label": "Accessible name of the bar",
+      "default": "Quick add to cart"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "TYROW sticky add to cart"
+    }
+  ]
+}
+{% endschema %}
