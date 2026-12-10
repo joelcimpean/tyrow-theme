@@ -172,6 +172,10 @@ solange sie nicht bestätigt sind.
 | Contact | Seite *Kontakt* |
 | Shipping | Richtlinie *Versandrichtlinie* |
 
+Die Support-Adresse **support@tyrow-aesthetics.com** erscheint automatisch als letzter Eintrag
+dieser Spalte (Footer-Sektion → Block *Help* → Feld „Email address after the menu links“) und als
+Link in der FAQ-Einleitung der Startseite. Ändern lässt sie sich an diesen beiden Stellen im Theme-Editor.
+
 **Legal** (neues Menü, Titel „Legal“ → Handle `legal`):
 
 | Titel | Link |
@@ -226,7 +230,6 @@ im Theme-Editor ändern.
 | Startseite und Produktseite | „Incl. VAT / small-business note (§19 UStG) – placeholder“ | Steuerhinweis je nach Status (Kleinunternehmer oder „inkl. MwSt.“, englisch formuliert) |
 | Produktseite, Tab *Care*; FAQ „How do I care for it?“ | „[Care instructions confirmed with final sample]“ | Pflegehinweise nach Musterfreigabe (Metafeld `custom.care` bzw. FAQ-Zeile) |
 | Produktseite, Tab *Shipping & returns*; FAQ „Shipping“ / „Returns“ | „[Shipping times …]“, „[Return policy – placeholder]“ | echte Angaben (Metafeld `custom.shipping_returns`, FAQ-Zeilen) |
-| FAQ-Einleitung | „[support email – placeholder]“ | Support-E-Mail-Adresse (als Link) |
 | Newsletter | „[Newsletter incentive – placeholder]“, „[Consent text – placeholder]“ | Anreiz oder entfernen; rechtlich geprüfter Einwilligungstext |
 | Unbox-Sektion, Geschenkkarte | „[How gift notes are included – placeholder]“ | wie die Geschenknotiz beigelegt wird |
 | What's in the box | „[Insert card / care card – placeholder]“ | tatsächlicher Box-Inhalt |

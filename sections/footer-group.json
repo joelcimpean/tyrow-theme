@@ -23,7 +23,8 @@
           "type": "link_list",
           "settings": {
             "heading": "Help",
-            "menu": "footer"
+            "menu": "footer",
+            "tyrow_email": "support@tyrow-aesthetics.com"
           }
         },
         "legal": {

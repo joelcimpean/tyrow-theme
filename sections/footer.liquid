@@ -87,7 +87,7 @@
                       {{ block.settings.subtext }}
                     </div>
                   {%- when 'link_list' -%}
-                    {%- if block.settings.menu != blank -%}
+                    {%- if block.settings.menu != blank or block.settings.tyrow_email != blank -%}
                       <ul class="footer-block__details-content list-unstyled">
                         {%- for link in block.settings.menu.links -%}
                           <li>
@@ -99,6 +99,17 @@
                             </a>
                           </li>
                         {%- endfor -%}
+                        {%- if block.settings.tyrow_email != blank -%}
+                          {%- comment -%} TYROW: support email as the last entry of the menu column {%- endcomment -%}
+                          <li>
+                            <a
+                              href="mailto:{{ block.settings.tyrow_email | strip | escape }}"
+                              class="link link--text list-menu__item list-menu__item--link tyrow-footer-email"
+                            >
+                              {{- block.settings.tyrow_email | strip | escape -}}
+                            </a>
+                          </li>
+                        {%- endif -%}
                       </ul>
                     {%- endif -%}
                   {%- when 'brand_information' -%}
@@ -354,6 +365,12 @@
           "id": "menu",
           "default": "footer",
           "label": "t:sections.footer.blocks.link_list.settings.menu.label"
+        },
+        {
+          "type": "text",
+          "id": "tyrow_email",
+          "label": "Email address after the menu links",
+          "info": "TYROW: shown as a mailto link below the menu, e.g. the support address."
         }
       ]
     },

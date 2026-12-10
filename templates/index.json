@@ -384,7 +384,7 @@
         "heading": "Questions, <em>answered.</em>",
         "heading_size": "h1",
         "heading_alignment": "left",
-        "tyrow_lead": "<p>Anything else? Write to [support email – placeholder].</p>",
+        "tyrow_lead": "<p>Anything else? Write to <a href=\"mailto:support@tyrow-aesthetics.com\" title=\"Email support\">support@tyrow-aesthetics.com</a>.</p>",
         "tyrow_split": true,
         "tyrow_anchor": "faq",
         "layout": "none",
