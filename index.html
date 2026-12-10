@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TYROW Aesthetics – Shop concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0b;--fg:#f4f4f4;--mut:#9a9a9a;--line:#2a2a2a;--pad:clamp(20px,4vw,56px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:inherit}
+a:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+header{padding:calc(var(--pad)*1.4) var(--pad) var(--pad);max-width:1440px;margin:auto;display:grid;gap:18px}
+.logo{width:min(420px,70vw);color:var(--fg)}
+h1{font-size:clamp(28px,4vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut);max-width:62ch}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px}
+.meta a{color:var(--fg);text-underline-offset:4px}
+main{max-width:1440px;margin:auto;padding:0 var(--pad) var(--pad);display:grid;gap:28px;grid-template-columns:1fr}
+@media(min-width:900px){main{grid-template-columns:1fr 1fr}}
+article{border:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;background:#111}
+.shot{display:block;aspect-ratio:16/10;overflow:hidden;background:#1a1a1a;border-bottom:1px solid var(--line)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .6s ease}
+.shot:hover img{transform:scale(1.02)}
+.body{padding:22px 24px 26px;display:grid;gap:12px;align-content:start}
+.num{font-size:12px;letter-spacing:.2em;color:var(--mut);text-transform:uppercase}
+h2{margin:0;font-size:26px;letter-spacing:.02em}
+.body p{margin:0;color:#cfcfcf}
+.fonts{font-size:13px;color:var(--mut)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{display:inline-block;padding:10px 16px;border:1px solid var(--fg);text-decoration:none;font-size:14px;font-weight:500}
+.btn.primary{background:var(--fg);color:var(--bg)}
+.btn:hover{background:var(--fg);color:var(--bg)}
+footer{max-width:1440px;margin:auto;padding:0 var(--pad) var(--pad);color:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:reduce){.shot img{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="tyrow-assets/brand/tyrow-wordmark-outline.svg" alt="TYROW" style="filter:invert(1)">
+  <h1>Four shop concepts. One towel.</h1>
+  <p>Static prototypes (home + product page) for the TYROW Aesthetics gym towel, built as the blueprint for the Shopify theme. All images are AI-generated concept assets; prices, reviews and legal texts are placeholders.</p>
+  <div class="meta">
+    <a href="tyrow-assets/index.html">Asset gallery</a>
+    <a href="tyrow-assets/ASSETS.md">ASSETS.md</a>
+    <a href="PRODUCT.md">PRODUCT.md</a>
+    <a href="README.md">README.md</a>
+  </div>
+</header>
+<main>
+  <article>
+    <a class="shot" href="v1-blackout/index.html"><img src="screenshots/v1-blackout/thumb.webp" alt="Preview of the V1 Blackout homepage" width="1440" height="900" loading="lazy"></a>
+    <div class="body">
+      <span class="num">V1</span>
+      <h2>BLACKOUT</h2>
+      <p>Dark, Nike-Training energy. Huge condensed caps, scrolling outline wordmark, full-bleed gym imagery, hard cuts.</p>
+      <span class="fonts">Anton + Inter</span>
+      <div class="links"><a class="btn primary" href="v1-blackout/index.html">Home</a><a class="btn" href="v1-blackout/product.html">Product page</a><a class="btn" href="v1-blackout/SHOPIFY-MAPPING.md">Shopify mapping</a></div>
+    </div>
+  </article>
+  <article>
+    <a class="shot" href="v2-studio-white/index.html"><img src="screenshots/v2-studio-white/thumb.webp" alt="Preview of the V2 Studio White homepage" width="1440" height="900" loading="lazy"></a>
+    <div class="body">
+      <span class="num">V2</span>
+      <h2>STUDIO WHITE</h2>
+      <p>Apple meets Aesop. Whitespace, large cutouts, the box and the unboxing as the hero of the story.</p>
+      <span class="fonts">Instrument Sans + Instrument Serif</span>
+      <div class="links"><a class="btn primary" href="v2-studio-white/index.html">Home</a><a class="btn" href="v2-studio-white/product.html">Product page</a><a class="btn" href="v2-studio-white/SHOPIFY-MAPPING.md">Shopify mapping</a></div>
+    </div>
+  </article>
+  <article>
+    <a class="shot" href="v3-duality/index.html"><img src="screenshots/v3-duality/thumb.webp" alt="Preview of the V3 Duality homepage" width="1440" height="900" loading="lazy"></a>
+    <div class="body">
+      <span class="num">V3</span>
+      <h2>DUALITY</h2>
+      <p>Black and white in alternation. Split-screen hero; on the product page the whole colour scheme flips with the selected variant.</p>
+      <span class="fonts">Archivo Expanded + Archivo</span>
+      <div class="links"><a class="btn primary" href="v3-duality/index.html">Home</a><a class="btn" href="v3-duality/product.html">Product page</a><a class="btn" href="v3-duality/SHOPIFY-MAPPING.md">Shopify mapping</a></div>
+    </div>
+  </article>
+  <article>
+    <a class="shot" href="v4-training-lab/index.html"><img src="screenshots/v4-training-lab/thumb.webp" alt="Preview of the V4 Training Lab homepage" width="1440" height="900" loading="lazy"></a>
+    <div class="body">
+      <span class="num">V4</span>
+      <h2>TRAINING LAB</h2>
+      <p>Engineering datasheet. Grid lines, dimension arrows, monospace specs and numbered features on dark grey.</p>
+      <span class="fonts">Space Grotesk + JetBrains Mono</span>
+      <div class="links"><a class="btn primary" href="v4-training-lab/index.html">Home</a><a class="btn" href="v4-training-lab/product.html">Product page</a><a class="btn" href="v4-training-lab/SHOPIFY-MAPPING.md">Shopify mapping</a></div>
+    </div>
+  </article>
+</main>
+<footer>TYROW Aesthetics · concept prototypes · not a live shop</footer>
+</body>
+</html>
