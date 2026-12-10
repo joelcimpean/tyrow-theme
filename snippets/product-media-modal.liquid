@@ -33,9 +33,19 @@
       tabindex="0"
     >
       {%- liquid
+        capture tyrow_color_info
+          render 'tyrow-color-info', product: product
+        endcapture
+        assign tyrow_color_info = tyrow_color_info | strip | split: ';'
+        assign tyrow_color_handles = tyrow_color_info[1]
+        assign tyrow_active_color = tyrow_color_info[2]
+
         if product.selected_or_first_available_variant.featured_media != null
           assign media = product.selected_or_first_available_variant.featured_media
-          render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: section.settings.hide_variants
+          capture media_color
+            render 'tyrow-media-color', alt: media.alt, handles: tyrow_color_handles
+          endcapture
+          render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: section.settings.hide_variants, tyrow_color: media_color
         endif
       -%}
 
@@ -47,8 +57,16 @@
             assign variant_image = false
           endif
 
+          capture media_color
+            render 'tyrow-media-color', alt: media.alt, handles: tyrow_color_handles
+          endcapture
+          assign tyrow_hidden = false
+          if media_color != blank and media_color != tyrow_active_color
+            assign tyrow_hidden = true
+          endif
+
           unless media.id == product.selected_or_first_available_variant.featured_media.id
-            render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: variant_image
+            render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: variant_image, tyrow_color: media_color, tyrow_hidden: tyrow_hidden
           endunless
         -%}
       {%- endfor -%}

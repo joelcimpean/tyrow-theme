@@ -1,0 +1,161 @@
+{%- doc -%}
+  Renders a merchant image (image_picker value) or, when it is empty, one of the bundled
+  TYROW fallback images from /assets (tyrow-<key>.webp). Width and height are always set
+  to avoid layout shift. `#black` / `#white` colour tags are stripped from alt texts.
+
+  @param {object} [image] - Image from an image_picker setting. Falls back to `fallback` when blank.
+  @param {string} [fallback] - Key of the bundled image, e.g. 'packshot-black-cutout-1x1'. Use 'none' for no fallback.
+  @param {string} [sizes] - sizes attribute. Defaults to 100vw.
+  @param {string} [class] - CSS class on the img element.
+  @param {boolean} [eager] - Load immediately with high fetch priority (above the fold).
+  @param {boolean} [decorative] - Render an empty alt text.
+  @param {string} [alt] - Alt text override.
+
+  @example
+  {% render 'tyrow-image', image: block.settings.image, fallback: block.settings.fallback_image, sizes: '(min-width: 990px) 33vw, 80vw' %}
+{%- enddoc -%}
+{%- liquid
+  assign img_sizes = sizes | default: '100vw'
+  assign img_loading = 'lazy'
+  assign img_priority = 'auto'
+  if eager
+    assign img_loading = 'eager'
+    assign img_priority = 'high'
+  endif
+
+  if image != blank
+    if decorative
+      assign img_alt = ''
+    elsif alt != blank
+      assign img_alt = alt
+    else
+      capture img_alt
+        render 'tyrow-clean-alt', alt: image.alt
+      endcapture
+    endif
+    echo image | image_url: width: 3200 | image_tag: sizes: img_sizes, widths: '375, 550, 750, 1000, 1250, 1500, 1800, 2200, 2600, 3200', loading: img_loading, fetchpriority: img_priority, class: class, alt: img_alt
+  elsif fallback != blank and fallback != 'none'
+    case fallback
+      when 'banner-hero-light-textright-21x9'
+        assign fw = 2400
+        assign fh = 1029
+        assign falt = 'White TYROW towel lying flat on a black weight bench in a bright concrete studio, outline wordmark running along its length'
+      when 'lifestyle-bench-light-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'White TYROW towel lying flat on a black weight bench in a bright concrete studio'
+      when 'lifestyle-bench-light-16x9'
+        assign fw = 2400
+        assign fh = 1350
+        assign falt = 'White TYROW towel lying flat along a black flat bench, its long edges falling slightly over both sides of the pad'
+      when 'lifestyle-bench-dark-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Black TYROW towel lying flat on a weight bench in a dark gym'
+      when 'lifestyle-benchpress-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Athlete bench pressing on a black TYROW towel laid flat on the bench, face out of frame'
+      when 'lifestyle-cable-bench-16x9'
+        assign fw = 2400
+        assign fh = 1350
+        assign falt = 'Black TYROW towel lying flat on an incline bench inside a cable machine'
+      when 'lifestyle-gymbag-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Folded white TYROW towel in an open black gym bag'
+      when 'lifestyle-towel-shoulder-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Athlete seen from behind with a black TYROW towel draped over his right shoulder'
+      when 'lifestyle-rack-magnet-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Black TYROW towel hanging from the steel upright of a power rack, held by its concealed magnets'
+      when 'packshot-black-cutout-1x1'
+        assign fw = 1600
+        assign fh = 1600
+        assign falt = 'Black TYROW towel, front view: white outline TYROW wordmark along the long side, T-monogram and AESTHETICS on the short end'
+      when 'packshot-white-cutout-1x1'
+        assign fw = 1600
+        assign fh = 1600
+        assign falt = 'White TYROW towel, front view: black outline TYROW wordmark along the long side, T-monogram and AESTHETICS on the short end'
+      when 'packshot-black-flat-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Black TYROW towel lying flat, seen from above on a light grey background'
+      when 'packshot-black-flip-open-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Black TYROW towel with the top layer folded back at the open short end, showing the light grey inside with grip dots'
+      when 'detail-opening-grip-interior-3x4'
+        assign fw = 1200
+        assign fh = 1600
+        assign falt = 'Close-up of the open short end of the black towel: light grey inner lining with darker grey silicone dots'
+      when 'detail-grip-dots-exterior-1x1'
+        assign fw = 1600
+        assign fh = 1600
+        assign falt = 'Macro of black matte microfiber suede with a regular grid of small, flat silicone grip dots'
+      when 'detail-seam-black-1x1'
+        assign fw = 1600
+        assign fh = 1600
+        assign falt = 'Extreme close-up of the stitched hem of the black towel, showing the soft suede-look surface'
+      when 'detail-magnet-concealed-1x1'
+        assign fw = 1600
+        assign fh = 1600
+        assign falt = 'Illustration: the hem opened to show a small round magnet stitched into a hidden pocket'
+      when 'packaging-box-closed-front-1x1'
+        assign fw = 1600
+        assign fh = 1600
+        assign falt = 'Closed matte black gift box seen from above with the white TYROW Aesthetics logo on the lid'
+      when 'packaging-box-closed-34-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Closed matte black TYROW gift box at a three-quarter angle on a light grey surface'
+      when 'packaging-box-open-black-34-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Open black gift box with the folded black TYROW towel inside, one corner turned back to show the grip dots'
+      when 'packaging-box-open-black-top-1x1'
+        assign fw = 1600
+        assign fh = 1600
+        assign falt = 'Open black gift box from above with the folded black towel inside and the lid opened flat behind it'
+      when 'packaging-box-open-white-top-1x1'
+        assign fw = 1600
+        assign fh = 1600
+        assign falt = 'Open black gift box from above with the folded white TYROW towel inside'
+      when 'packaging-unboxing-hands-4x5'
+        assign fw = 1280
+        assign fh = 1600
+        assign falt = 'Two hands lifting the folded white TYROW towel out of the open black gift box'
+      else
+        assign fw = 1600
+        assign fh = 1600
+        assign falt = ''
+    endcase
+
+    if decorative
+      assign falt = ''
+    elsif alt != blank
+      assign falt = alt
+    endif
+
+    assign fsrc = 'tyrow-' | append: fallback | append: '.webp' | asset_url
+  endif
+-%}
+{%- if image == blank and fsrc != blank -%}
+  <img
+    src="{{ fsrc }}"
+    alt="{{ falt | escape }}"
+    width="{{ fw }}"
+    height="{{ fh }}"
+    loading="{{ img_loading }}"
+    {% if eager %}
+      fetchpriority="high"
+    {% endif %}
+    decoding="async"
+    {% if class != blank %}
+      class="{{ class }}"
+    {% endif %}
+  >
+{%- endif -%}

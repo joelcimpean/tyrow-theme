@@ -1,0 +1,35 @@
+{%- doc -%}
+  Finds the product's colour option (named Color, Colour or Farbe – case-insensitive) and outputs
+  "<position>;<comma-separated value handles>;<selected value handle>", e.g. "1;black,white;black".
+  Outputs "0" when the product has no colour option.
+
+  @param {object} product - The product.
+
+  @example
+  {%- capture tyrow_color_info -%}{% render 'tyrow-color-info', product: product %}{%- endcapture -%}
+  {%- assign tyrow_color_info = tyrow_color_info | strip | split: ';' -%}
+{%- enddoc -%}
+{%- liquid
+  assign found = false
+  for option in product.options_with_values
+    assign option_name = option.name | downcase | strip
+    if option_name == 'color' or option_name == 'colour' or option_name == 'farbe'
+      assign found = true
+      assign handles = ''
+      for value in option.values
+        assign value_handle = value.name | handleize
+        if forloop.first
+          assign handles = value_handle
+        else
+          assign handles = handles | append: ',' | append: value_handle
+        endif
+      endfor
+      assign selected = option.selected_value | handleize
+      echo option.position | append: ';' | append: handles | append: ';' | append: selected
+      break
+    endif
+  endfor
+  unless found
+    echo '0'
+  endunless
+-%}

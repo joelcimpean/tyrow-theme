@@ -4,14 +4,18 @@
   @param {media} media - The product media to render.
   @param {boolean} [loop] - Whether videos should loop. Defaults to false.
   @param {boolean} [variant_image] - Whether the media is associated with a product variant. Defaults to false.
+  @param {string} [tyrow_color] - Colour handle of the media (from its #colour alt tag), used by assets/tyrow.js.
+  @param {boolean} [tyrow_hidden] - Render the media hidden (tagged with another colour than the selected variant).
 
   @example
   {% render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: true %}
 {%- enddoc -%}
 
+{%- capture tyrow_alt -%}{% render 'tyrow-clean-alt', alt: media.alt %}{%- endcapture -%}
 {%- if media.media_type == 'image' -%}
   <img
-    class="global-media-settings global-media-settings--no-shadow{% if variant_image %} product__media-item--variant{% endif %}"
+    class="global-media-settings global-media-settings--no-shadow{% if variant_image %} product__media-item--variant{% endif %}{% if tyrow_hidden %} tyrow-media-hidden{% endif %}"
+    data-tyrow-color="{{ tyrow_color }}"
     srcset="
       {%- if media.preview_image.width >= 550 -%}{{ media.preview_image | image_url: width: 550 }} 550w,{%- endif -%}
       {%- if media.preview_image.width >= 1100 -%}{{ media.preview_image | image_url: width: 1100 }} 1100w,{%- endif -%}
@@ -25,7 +29,7 @@
     "
     sizes="(min-width: 750px) calc(100vw - 22rem), 1100px"
     src="{{ media.preview_image | image_url: width: 1445 }}"
-    alt="{{ media.alt | escape }}"
+    alt="{{ tyrow_alt }}"
     loading="lazy"
     width="1100"
     height="{{ 1100 | divided_by: media.preview_image.aspect_ratio | ceil }}"

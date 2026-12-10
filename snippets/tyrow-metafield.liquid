@@ -1,0 +1,25 @@
+{%- doc -%}
+  Renders a product metafield as HTML. Rich text uses metafield_tag, multi-line text becomes
+  paragraphs/line breaks, everything else is rendered as text. Outputs nothing when blank, so
+  callers can fall back to placeholder copy.
+
+  @param {object} metafield - The metafield, e.g. product.metafields.custom.care.
+
+  @example
+  {%- capture care -%}{% render 'tyrow-metafield', metafield: product.metafields.custom.care %}{%- endcapture -%}
+{%- enddoc -%}
+{%- if metafield != blank -%}
+  {%- case metafield.type -%}
+    {%- when 'rich_text_field' -%}
+      {{ metafield | metafield_tag }}
+    {%- when 'multi_line_text_field' -%}
+      {%- assign paragraphs = metafield.value | escape | newline_to_br | strip_newlines | split: '<br /><br />' -%}
+      {%- for paragraph in paragraphs -%}
+        <p>{{ paragraph | strip }}</p>
+      {%- endfor -%}
+    {%- when 'single_line_text_field' -%}
+      <p>{{ metafield.value | escape }}</p>
+    {%- else -%}
+      {{ metafield | metafield_tag }}
+  {%- endcase -%}
+{%- endif -%}

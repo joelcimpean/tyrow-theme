@@ -1,0 +1,31 @@
+{%- doc -%}
+  Outputs an alt text with the TYROW colour tags removed (`#black`, `#white` in any letter case,
+  plus `#<value>` for every value of the product's colour option when a product is passed).
+  The output is HTML-escaped (use it as-is inside attributes). See README.md → "Variant media per colour".
+
+  @param {string} alt - The raw alt text.
+  @param {object} [product] - Product whose colour option values are also stripped.
+
+  @example
+  {%- capture clean_alt -%}{% render 'tyrow-clean-alt', alt: media.alt, product: product %}{%- endcapture -%}
+{%- enddoc -%}
+{%- liquid
+  assign cleaned = alt | default: ''
+  if cleaned contains '#'
+    assign tags = '#black,#white,#Black,#White,#BLACK,#WHITE' | split: ','
+    for tag in tags
+      assign cleaned = cleaned | remove: tag
+    endfor
+    if product != blank
+      for option in product.options_with_values
+        for value in option.values
+          assign tag = '#' | append: value.name
+          assign tag_handle = value.name | handleize | prepend: '#'
+          assign cleaned = cleaned | remove: tag | remove: tag_handle
+        endfor
+      endfor
+    endif
+    assign cleaned = cleaned | replace: '  ', ' ' | strip
+  endif
+  echo cleaned | escape
+-%}

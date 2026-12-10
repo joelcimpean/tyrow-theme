@@ -1,0 +1,24 @@
+{%- doc -%}
+  Outputs the colour handle a product media belongs to, based on its alt text tag
+  (e.g. alt "Black towel lying flat #black" → "black"). Outputs nothing when the alt text
+  carries no colour tag – such media is shown for every colour.
+
+  @param {string} alt - The media alt text.
+  @param {string} handles - Comma-separated colour handles of the product, e.g. 'black,white'.
+
+  @example
+  {%- capture media_color -%}{% render 'tyrow-media-color', alt: media.alt, handles: tyrow_color_handles %}{%- endcapture -%}
+{%- enddoc -%}
+{%- liquid
+  if alt contains '#' and handles != blank
+    assign alt_down = alt | downcase
+    assign handle_list = handles | split: ','
+    for handle in handle_list
+      assign tag = '#' | append: handle
+      if alt_down contains tag
+        echo handle
+        break
+      endif
+    endfor
+  endif
+-%}

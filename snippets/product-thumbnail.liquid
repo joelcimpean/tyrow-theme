@@ -20,6 +20,7 @@
 {%- enddoc -%}
 {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
 
+{%- capture tyrow_alt -%}{% render 'tyrow-clean-alt', alt: media.preview_image.alt %}{%- endcapture -%}
 {%- liquid
   unless lazy_load == false
     assign lazy = 'lazy'
@@ -78,6 +79,7 @@
         | image_url: width: 1946
         | image_tag:
           class: image_class,
+          alt: tyrow_alt,
           loading: lazy,
           sizes: sizes,
           widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946'
@@ -119,6 +121,7 @@
         media.preview_image
         | image_url: width: 1946
         | image_tag:
+          alt: tyrow_alt,
           loading: lazy,
           sizes: sizes,
           widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946'

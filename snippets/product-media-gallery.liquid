@@ -12,6 +12,27 @@
 {%- enddoc -%}
 
 {%- liquid
+  # TYROW: colour-tagged media (alt text contains #black / #white …). Media tagged with another
+  # colour than the selected variant's colour is rendered hidden and toggled by assets/tyrow.js.
+  capture tyrow_color_info
+    render 'tyrow-color-info', product: product
+  endcapture
+  assign tyrow_color_info = tyrow_color_info | strip | split: ';'
+  assign tyrow_color_position = tyrow_color_info[0] | default: '0'
+  assign tyrow_color_handles = tyrow_color_info[1]
+  assign tyrow_active_color = tyrow_color_info[2]
+  assign tyrow_hidden_count = 0
+  if tyrow_color_handles != blank
+    for media in product.media
+      capture media_color
+        render 'tyrow-media-color', alt: media.alt, handles: tyrow_color_handles
+      endcapture
+      if media_color != blank and media_color != tyrow_active_color
+        assign tyrow_hidden_count = tyrow_hidden_count | plus: 1
+      endif
+    endfor
+  endif
+
   if section.settings.hide_variants and variant_images.size == product.media.size
     assign single_media_visible = true
   endif
@@ -20,7 +41,7 @@
     assign single_media_visible = true
   endif
 
-  assign media_count = product.media.size
+  assign media_count = product.media.size | minus: tyrow_hidden_count
   if section.settings.hide_variants and media_count > 1 and variant_images.size > 0
     assign media_count = media_count | minus: variant_images.size | plus: 1
   endif
@@ -50,6 +71,8 @@
   {% endif %}
   aria-label="{{ 'products.product.media.gallery_viewer' | t }}"
   data-desktop-layout="{{ section.settings.gallery_layout }}"
+  data-tyrow-color-position="{{ tyrow_color_position }}"
+  data-tyrow-active-color="{{ tyrow_active_color }}"
 >
   <div id="GalleryStatus-{{ section.id }}" class="visually-hidden" role="status"></div>
   <slider-component id="GalleryViewer-{{ section.id }}" class="slider-mobile-gutter">
@@ -63,10 +86,12 @@
     >
       {%- if product.selected_or_first_available_variant.featured_media != null -%}
         {%- assign featured_media = product.selected_or_first_available_variant.featured_media -%}
+        {%- capture media_color -%}{% render 'tyrow-media-color', alt: featured_media.alt, handles: tyrow_color_handles %}{%- endcapture -%}
         <li
           id="Slide-{{ section.id }}-{{ featured_media.id }}"
           class="product__media-item grid__item slider__slide is-active{% if single_media_visible %} product__media-item--single{% endif %}{% if featured_media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
           data-media-id="{{ section.id }}-{{ featured_media.id }}"
+          data-tyrow-color="{{ media_color }}"
         >
           {%- assign media_position = 1 -%}
           {% render 'product-thumbnail',
@@ -94,11 +119,23 @@
           {% continue %}
         {% endif %}
 
+        {%- capture media_color -%}{% render 'tyrow-media-color', alt: media.alt, handles: tyrow_color_handles %}{%- endcapture -%}
+        {%- liquid
+          assign tyrow_media_hidden = false
+          if media_color != blank and media_color != tyrow_active_color
+            assign tyrow_media_hidden = true
+          endif
+        -%}
+        {%- if tyrow_media_hidden and limit != null -%}
+          {%- continue -%}
+        {%- endif -%}
+
         {%- unless media.id == product.selected_or_first_available_variant.featured_media.id -%}
           <li
             id="Slide-{{ section.id }}-{{ media.id }}"
-            class="product__media-item grid__item slider__slide{% if single_media_visible %} product__media-item--single{% endif %}{% if product.selected_or_first_available_variant.featured_media == nil and forloop.index == 1 %} is-active{% endif %}{% if media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+            class="product__media-item grid__item slider__slide{% if single_media_visible %} product__media-item--single{% endif %}{% if product.selected_or_first_available_variant.featured_media == nil and forloop.index == 1 %} is-active{% endif %}{% if media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}{% if tyrow_media_hidden %} tyrow-media-hidden{% endif %}"
             data-media-id="{{ section.id }}-{{ media.id }}"
+            data-tyrow-color="{{ media_color }}"
           >
             {%- liquid
               assign media_position = media_position | default: 0 | plus: 1
@@ -209,6 +246,7 @@
         {%- endcapture -%}
 
         {%- if featured_media != null -%}
+          {%- capture featured_alt -%}{% render 'tyrow-clean-alt', alt: featured_media.alt, product: product %}{%- endcapture -%}
           {%- liquid
             capture media_index
               if featured_media.media_type == 'model'
@@ -221,11 +259,13 @@
             endcapture
             assign media_index = media_index | plus: 1
           -%}
+          {%- capture media_color -%}{% render 'tyrow-media-color', alt: featured_media.alt, handles: tyrow_color_handles %}{%- endcapture -%}
           <li
             id="Slide-Thumbnails-{{ section.id }}-0"
             class="thumbnail-list__item slider__slide{% if section.settings.hide_variants and variant_images contains featured_media.src %} thumbnail-list_item--variant{% endif %}"
             data-target="{{ section.id }}-{{ featured_media.id }}"
             data-media-position="{{ media_index }}"
+            data-tyrow-color="{{ media_color }}"
           >
             {%- capture thumbnail_id -%}
               Thumbnail-{{ section.id }}-0
@@ -245,8 +285,7 @@
                   sizes: sizes,
                   widths: '54, 74, 104, 162, 208, 324, 416',
                   id: thumbnail_id,
-                  alt: featured_media.alt
-                | escape
+                  alt: featured_alt
               }}
             </button>
           </li>
@@ -265,11 +304,13 @@
               endcapture
               assign media_index = media_index | plus: 1
             -%}
+            {%- capture media_color -%}{% render 'tyrow-media-color', alt: media.alt, handles: tyrow_color_handles %}{%- endcapture -%}
             <li
               id="Slide-Thumbnails-{{ section.id }}-{{ forloop.index }}"
-              class="thumbnail-list__item slider__slide{% if section.settings.hide_variants and variant_images contains media.src %} thumbnail-list_item--variant{% endif %}"
+              class="thumbnail-list__item slider__slide{% if section.settings.hide_variants and variant_images contains media.src %} thumbnail-list_item--variant{% endif %}{% if media_color != blank and media_color != tyrow_active_color %} tyrow-media-hidden{% endif %}"
               data-target="{{ section.id }}-{{ media.id }}"
               data-media-position="{{ media_index }}"
+              data-tyrow-color="{{ media_color }}"
             >
               {%- if media.media_type == 'model' -%}
                 <span class="thumbnail__badge" aria-hidden="true">
@@ -287,6 +328,7 @@
               {%- capture thumbnail_id -%}
                 Thumbnail-{{ section.id }}-{{ forloop.index }}
               {%- endcapture -%}
+              {%- capture thumbnail_alt -%}{% render 'tyrow-clean-alt', alt: media.alt, product: product %}{%- endcapture -%}
               <button
                 class="thumbnail global-media-settings global-media-settings--no-shadow"
                 aria-label="{%- if media.media_type == 'image' -%}{{ 'products.product.media.load_image' | t: index: media_index }}{%- elsif media.media_type == 'model' -%}{{ 'products.product.media.load_model' | t: index: media_index }}{%- elsif media.media_type == 'video' or media.media_type == 'external_video' -%}{{ 'products.product.media.load_video' | t: index: media_index }}{%- endif -%}"
@@ -307,8 +349,7 @@
                     sizes: sizes,
                     widths: '54, 74, 104, 162, 208, 324, 416',
                     id: thumbnail_id,
-                    alt: media.alt
-                  | escape
+                    alt: thumbnail_alt
                 }}
               </button>
             </li>
