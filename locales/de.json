@@ -283,7 +283,7 @@
       "title": "Dein Warenkorb",
       "caption": "Artikel im Warenkorb",
       "remove_title": "{{ title }} entfernen",
-      "note": "Spezielle Bestellanweisungen",
+      "note": "Geschenknotiz (optional)",
       "checkout": "Auschecken",
       "empty": "Dein Warenkorb ist leer",
       "product_disclosure": "Produktoffenlegung",

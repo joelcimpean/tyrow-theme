@@ -32,7 +32,7 @@
             name="note"
             form="cart"
             id="Cart-note"
-            placeholder="{{ 'sections.cart.note' | t }}"
+            placeholder="{{ settings.cart_note_placeholder | default: '' | escape }}"
           >{{ cart.note }}</textarea>
         </cart-note>
       {%- endif -%}

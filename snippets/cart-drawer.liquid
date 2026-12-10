@@ -489,23 +489,19 @@
       </cart-drawer-items>
       <div class="drawer__footer">
         {%- if settings.show_cart_note -%}
-          <details id="Details-CartDrawer">
-            <summary>
-              <span class="summary__title">
-                {{ 'sections.cart.note' | t }}
-                {{- 'icon-caret.svg' | inline_asset_content -}}
-              </span>
-            </summary>
+          {%- comment -%} TYROW: the note is shown open as a gift note (label from locales: sections.cart.note) {%- endcomment -%}
+          <div id="Details-CartDrawer" class="tyrow-cart-note">
             <cart-note class="cart__note field">
-              <label class="visually-hidden" for="CartDrawer-Note">{{ 'sections.cart.note' | t }}</label>
+              <label class="tyrow-cart-note__label" for="CartDrawer-Note">{{ 'sections.cart.note' | t }}</label>
               <textarea
                 id="CartDrawer-Note"
-                class="text-area text-area--resize-vertical field__input"
+                class="text-area text-area--resize-vertical field__input tyrow-cart-note__input"
                 name="note"
-                placeholder="{{ 'sections.cart.note' | t }}"
+                rows="2"
+                placeholder="{{ settings.cart_note_placeholder | default: '' | escape }}"
               >{{ cart.note }}</textarea>
             </cart-note>
-          </details>
+          </div>
         {%- endif -%}
 
         <!-- Start blocks -->

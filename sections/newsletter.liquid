@@ -15,7 +15,7 @@
   }
 {%- endstyle -%}
 
-<div class="newsletter center {% if section.settings.full_width == false %}newsletter--narrow page-width{% endif %}">
+<div class="newsletter tyrow-newsletter center {% if section.settings.full_width == false %}newsletter--narrow page-width{% endif %}">
   <div class="newsletter__wrapper color-{{ section.settings.color_scheme }} gradient content-container isolate{% if section.settings.full_width %} content-container--full-width{% endif %} section-{{ section.id }}-padding">
     {%- for block in section.blocks -%}
       {%- case block.type -%}
@@ -78,17 +78,29 @@
                   <label class="field__label" for="NewsletterForm--{{ section.id }}">
                     {{ 'newsletter.label' | t }}
                   </label>
-                  <button
-                    type="submit"
-                    class="newsletter-form__button field__button"
-                    name="commit"
-                    id="Subscribe"
-                    aria-label="{{ 'newsletter.button_label' | t }}"
-                  >
-                    <span class="svg-wrapper">
-                      {{- 'icon-arrow.svg' | inline_asset_content -}}
-                    </span>
-                  </button>
+                  {%- if block.settings.button_label != blank -%}
+                    {%- comment -%} TYROW: pill button with a visible label instead of the arrow {%- endcomment -%}
+                    <button
+                      type="submit"
+                      class="newsletter-form__button button tyrow-newsletter__button"
+                      name="commit"
+                      id="Subscribe"
+                    >
+                      {{ block.settings.button_label | escape }}
+                    </button>
+                  {%- else -%}
+                    <button
+                      type="submit"
+                      class="newsletter-form__button field__button"
+                      name="commit"
+                      id="Subscribe"
+                      aria-label="{{ 'newsletter.button_label' | t }}"
+                    >
+                      <span class="svg-wrapper">
+                        {{- 'icon-arrow.svg' | inline_asset_content -}}
+                      </span>
+                    </button>
+                  {%- endif -%}
                 </div>
                 {%- if form.errors -%}
                   <small class="newsletter-form__message form__message" id="Newsletter-error--{{ section.id }}">
@@ -113,7 +125,14 @@
                   {{- 'newsletter.success' | t }}
                 </h3>
               {%- endif -%}
+              {%- if block.settings.fine_print != blank -%}
+                <div class="tyrow-newsletter__fine-print rte">{{ block.settings.fine_print }}</div>
+              {%- endif -%}
             {% endform %}
+          </div>
+        {%- when 'tyrow_mark' -%}
+          <div class="tyrow-newsletter__mark" {{ block.shopify_attributes }}>
+            {%- render 'tyrow-t-mark', class: 'tyrow-newsletter__mark-svg' -%}
           </div>
       {%- endcase -%}
     {%- endfor -%}
@@ -126,7 +145,9 @@
   "tag": "section",
   "class": "section",
   "disabled_on": {
-    "groups": ["header"]
+    "groups": [
+      "header"
+    ]
   },
   "settings": [
     {
@@ -228,7 +249,28 @@
     {
       "type": "email_form",
       "name": "t:sections.newsletter.blocks.email_form.name",
-      "limit": 1
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "info": "Leave empty to show Dawn's arrow button.",
+          "default": "Subscribe"
+        },
+        {
+          "type": "richtext",
+          "id": "fine_print",
+          "label": "Fine print",
+          "default": "<p>By subscribing you agree to the Datenschutz terms. [Consent text – placeholder]</p>"
+        }
+      ]
+    },
+    {
+      "type": "tyrow_mark",
+      "name": "TYROW T-mark",
+      "limit": 1,
+      "settings": []
     },
     {
       "type": "@app"
@@ -238,6 +280,9 @@
     {
       "name": "t:sections.newsletter.presets.name",
       "blocks": [
+        {
+          "type": "tyrow_mark"
+        },
         {
           "type": "heading"
         },
