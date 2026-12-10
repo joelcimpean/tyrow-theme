@@ -81,6 +81,24 @@
             "id": "shadow",
             "label": "t:settings_schema.colors.settings.shadow.label",
             "default": "#121212"
+          },
+          {
+            "type": "color",
+            "id": "secondary_text",
+            "label": "Secondary text (warm grey)",
+            "default": "#67635E"
+          },
+          {
+            "type": "color",
+            "id": "fill_subtle",
+            "label": "Subtle fill",
+            "default": "#E6E4E1"
+          },
+          {
+            "type": "color",
+            "id": "border_subtle",
+            "label": "Hairlines",
+            "default": "#DCD9D5"
           }
         ],
         "role": {
@@ -143,6 +161,22 @@
         "unit": "%",
         "label": "t:settings_schema.typography.settings.body_scale.label",
         "default": 100
+      }
+    ]
+  },
+  {
+    "name": "TYROW",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Studio White design system. Colour schemes: 1 = Light (#fafafa), 2 = Paper (#ffffff), 3 = Grey / mist (#f2f2f2), 4 = Dark card (#111111), 5 = Stone (#e9e8e6)."
+      },
+      {
+        "type": "checkbox",
+        "id": "tyrow_self_hosted_fonts",
+        "label": "Use self-hosted Instrument Sans",
+        "default": true,
+        "info": "Loads Instrument Sans from the theme's own files (no Google request) and overrides the font pickers under Typography. The Instrument Serif italic accent in headings is always self-hosted."
       }
     ]
   },
@@ -1433,6 +1467,13 @@
         "id": "show_cart_note",
         "label": "t:settings_schema.cart.settings.show_cart_note.label",
         "default": false
+      },
+      {
+        "type": "text",
+        "id": "cart_note_placeholder",
+        "label": "Cart note placeholder",
+        "info": "TYROW: placeholder text in the gift note field.",
+        "default": "A few words for the box"
       },
       {
         "type": "header",
