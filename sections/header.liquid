@@ -181,7 +181,7 @@
     -%}
 
     {%- if section.settings.logo_position != 'middle-center' -%}
-      {%- if request.page_type == 'index' -%}
+      {%- if request.page_type == 'index' and section.settings.logo_as_h1 -%}
         <h1 class="header__heading">
       {%- endif -%}
       <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
@@ -205,10 +205,13 @@
             }}
           </div>
         {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+          {%- comment -%} TYROW: outline wordmark when no logo image is set {%- endcomment -%}
+          <span class="tyrow-header-wordmark">
+            {%- render 'tyrow-wordmark', class: 'tyrow-header-wordmark__svg', title: shop.name -%}
+          </span>
         {%- endif -%}
       </a>
-      {%- if request.page_type == 'index' -%}
+      {%- if request.page_type == 'index' and section.settings.logo_as_h1 -%}
         </h1>
       {%- endif -%}
     {%- endif -%}
@@ -224,7 +227,7 @@
     %}
 
     {%- if section.settings.logo_position == 'middle-center' -%}
-      {%- if request.page_type == 'index' -%}
+      {%- if request.page_type == 'index' and section.settings.logo_as_h1 -%}
         <h1 class="header__heading">
       {%- endif -%}
       <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
@@ -248,10 +251,13 @@
             }}
           </div>
         {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+          {%- comment -%} TYROW: outline wordmark when no logo image is set {%- endcomment -%}
+          <span class="tyrow-header-wordmark">
+            {%- render 'tyrow-wordmark', class: 'tyrow-header-wordmark__svg', title: shop.name -%}
+          </span>
         {%- endif -%}
       </a>
-      {%- if request.page_type == 'index' -%}
+      {%- if request.page_type == 'index' and section.settings.logo_as_h1 -%}
         </h1>
       {%- endif -%}
     {%- endif -%}
@@ -544,6 +550,13 @@
       ],
       "default": "center",
       "label": "t:sections.header.settings.mobile_logo_position.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "logo_as_h1",
+      "label": "Use the logo as the homepage H1",
+      "info": "Off when the homepage hero renders its own H1 heading (TYROW hero).",
+      "default": false
     },
     {
       "type": "link_list",

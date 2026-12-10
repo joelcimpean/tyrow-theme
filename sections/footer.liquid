@@ -103,6 +103,11 @@
                     {%- endif -%}
                   {%- when 'brand_information' -%}
                     <div class="footer-block__brand-info">
+                      {%- if settings.brand_image == blank and block.settings.show_tyrow_logo -%}
+                        <div class="tyrow-footer-logo">
+                          {%- render 'tyrow-logo-t-aesthetics', class: 'tyrow-footer-logo__svg', title: shop.name -%}
+                        </div>
+                      {%- endif -%}
                       {%- if settings.brand_image != blank -%}
                         {%- assign brand_image_height = settings.brand_image_width
                           | divided_by: settings.brand_image.aspect_ratio
@@ -250,6 +255,12 @@
     {%- endunless -%}
   {%- endif -%}
 
+  {%- if section.settings.show_wordmark -%}
+    <div class="tyrow-footer-wordmark page-width" aria-hidden="true">
+      {%- render 'tyrow-wordmark', class: 'tyrow-footer-wordmark__svg' -%}
+    </div>
+  {%- endif -%}
+
   <div
     class="footer__content-bottom{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
     {% if settings.animations_reveal_on_scroll %}
@@ -356,6 +367,12 @@
         },
         {
           "type": "checkbox",
+          "id": "show_tyrow_logo",
+          "label": "Show TYROW monogram when no brand image is set",
+          "default": true
+        },
+        {
+          "type": "checkbox",
           "id": "show_social",
           "default": true,
           "label": "t:sections.footer.blocks.brand_information.settings.show_social.label",
@@ -424,6 +441,12 @@
     }
   ],
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_wordmark",
+      "label": "Show large outline wordmark",
+      "default": true
+    },
     {
       "type": "color_scheme",
       "id": "color_scheme",
