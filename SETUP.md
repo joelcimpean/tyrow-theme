@@ -234,7 +234,7 @@ im Theme-Editor ändern.
 | Startseite und Produktseite | „Incl. VAT / small-business note (§19 UStG) – placeholder“ | Steuerhinweis je nach Status (Kleinunternehmer oder „inkl. MwSt.“, englisch formuliert) |
 | Produktseite, Tab *Care*; FAQ „How do I care for it?“ | „[Care instructions confirmed with final sample]“ | Pflegehinweise nach Musterfreigabe (Metafeld `custom.care` bzw. FAQ-Zeile) |
 | Produktseite, Tab *Shipping & returns*; FAQ „Shipping“ / „Returns“ | „[Shipping times …]“, „[Return policy – placeholder]“ | echte Angaben (Metafeld `custom.shipping_returns`, FAQ-Zeilen) |
-| Newsletter | „[Newsletter incentive – placeholder]“, „[Consent text – placeholder]“ | Anreiz oder entfernen; rechtlich geprüfter Einwilligungstext |
+| Newsletter | Einwilligungstext „By subscribing you agree to receive emails from TYROW …“ | rechtlich prüfen lassen; in Shopify Double-Opt-in aktivieren (*Einstellungen → Kundenkonten / Kundenmarketing*); optional Anreiz ergänzen, z. B. Rabatt auf die erste Bestellung, nur wenn es ihn wirklich gibt |
 | Unbox-Sektion, Geschenkkarte | „[How gift notes are included – placeholder]“ | wie die Geschenknotiz beigelegt wird |
 | What's in the box | „[Insert card / care card – placeholder]“ | tatsächlicher Box-Inhalt |
 | Flip-Schritte, Up close, FAQ | Hinweis „final dot layout confirmed with the production sample“ | nach Musterfreigabe anpassen oder entfernen |

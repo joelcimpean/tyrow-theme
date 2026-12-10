@@ -20,7 +20,7 @@ Setup for the store (in German): **[SETUP.md](SETUP.md)**.
 | Bundled fallback images (used when no image is picked in the editor) | `assets/tyrow-*.webp`, `snippets/tyrow-image.liquid` |
 | Product page blocks (title, note, colour hint, USP icons, metafield tabs, breadcrumb) | `sections/main-product.liquid`, `snippets/tyrow-product-tab.liquid`, `snippets/tyrow-color-hints.liquid` |
 | Variant media per colour | `snippets/product-media-gallery.liquid` (+ `product-media`, `product-media-modal`, `product-thumbnail`), `snippets/tyrow-media-color.liquid`, `assets/tyrow.js` |
-| Restyled Dawn sections | `header`, `footer` (outline wordmark), `collapsible-content` (FAQ split layout), `newsletter` (black card, T-mark), cart drawer (gift note) |
+| Restyled Dawn sections | `header`, `footer` (outline wordmark), `collapsible-content` (FAQ split layout), `newsletter` (black card), cart drawer (gift note) |
 | Templates | `templates/index.json`, `templates/product.json`, `sections/header-group.json`, `sections/footer-group.json` |
 | Merchant setup | `SETUP.md`, `setup/products.csv` |
 
