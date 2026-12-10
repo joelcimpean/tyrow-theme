@@ -3,101 +3,276 @@
     "main": {
       "type": "main-product",
       "blocks": {
-        "vendor": {
+        "eyebrow": {
           "type": "text",
           "settings": {
-            "text": "{{ product.vendor }}",
+            "text": "Gym towel · 45 × 110 cm",
             "text_style": "uppercase"
           }
         },
         "title": {
-          "type": "title"
+          "type": "tyrow_title",
+          "settings": {
+            "heading": "TYROW Gym <em>Towel</em>",
+            "heading_size": "h2"
+          }
         },
         "price": {
-          "type": "price"
+          "type": "price",
+          "settings": {}
+        },
+        "price_badge": {
+          "type": "tyrow_note",
+          "settings": {
+            "text": "Price placeholder",
+            "style": "badge"
+          }
+        },
+        "tax_note": {
+          "type": "tyrow_note",
+          "settings": {
+            "text": "Incl. VAT / small-business note (§19 UStG) – placeholder",
+            "style": "fine_print"
+          }
+        },
+        "lead": {
+          "type": "text",
+          "settings": {
+            "text": "Double-layer microfiber suede that lies flat on the bench. Flip the top layer for a clean side, grip dots underneath, magnets to keep it on the rack.",
+            "text_style": "body"
+          }
         },
         "variant_picker": {
           "type": "variant_picker",
           "settings": {
             "picker_type": "button",
-            "swatch_shape": "circle"
+            "swatch_shape": "none"
+          }
+        },
+        "color_hint": {
+          "type": "tyrow_color_hint",
+          "settings": {
+            "color_hints": "Black = Black with white branding\nWhite = White with black branding"
           }
         },
         "quantity_selector": {
-          "type": "quantity_selector"
+          "type": "quantity_selector",
+          "settings": {}
         },
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
             "show_dynamic_checkout": true,
-            "show_gift_card_recipient": true
+            "show_gift_card_recipient": false,
+            "show_physical_stores": false
           }
         },
-        "description": {
-          "type": "description"
-        },
-        "share": {
-          "type": "share",
+        "usp_icons": {
+          "type": "tyrow_usp_icons",
           "settings": {
-            "share_label": "Share"
+            "icon_1": "flip",
+            "label_1": "Flip function",
+            "icon_2": "grip",
+            "label_2": "Grip dots",
+            "icon_3": "magnet",
+            "label_3": "Concealed magnets",
+            "icon_4": "box",
+            "label_4": "Gift box"
+          }
+        },
+        "tab_description": {
+          "type": "tyrow_metafield_tab",
+          "settings": {
+            "heading": "Description",
+            "open_by_default": true,
+            "source": "description",
+            "fallback": "<p>The TYROW Gym Towel is made for strength training on benches and machines. Two layers are joined like a pillowcase, with an opening on one short end: fold the top layer over and the side that lay on the bench pad stays separate from the side you use for face and body.</p><p>Flat silicone dots on the outside are meant to reduce slipping on smooth pads; dots on the inside of the top layer keep the grip after flipping. Concealed, sewn-in magnets let you attach it to a suitable steel frame between sets.</p><p>Black with white branding or white with black branding. T-monogram with AESTHETICS on one short end, TYROW wordmark along the long side.</p>",
+            "spec_rows": "",
+            "dimensions_fallback": "45 × 110 cm",
+            "material_fallback": "Microfiber suede – soft, matte, suede-look surface"
+          }
+        },
+        "tab_material": {
+          "type": "tyrow_metafield_tab",
+          "settings": {
+            "heading": "Material & dimensions",
+            "open_by_default": false,
+            "source": "none",
+            "fallback": "",
+            "spec_rows": "Size | {dimensions}\nMaterial | {material}\nConstruction | Double layer, opening on one short end (flip function)\nGrip | Flat silicone dots, outside and inside of the top layer – final dot layout confirmed with the production sample\nMagnets | Sewn in, concealed\nFolded | 27.5 × 22.5 cm",
+            "dimensions_fallback": "45 × 110 cm",
+            "material_fallback": "Microfiber suede – soft, matte, suede-look surface"
+          }
+        },
+        "tab_care": {
+          "type": "tyrow_metafield_tab",
+          "settings": {
+            "heading": "Care",
+            "open_by_default": false,
+            "source": "care",
+            "fallback": "<p>[Care instructions confirmed with final sample]</p>",
+            "spec_rows": "",
+            "dimensions_fallback": "45 × 110 cm",
+            "material_fallback": "Microfiber suede – soft, matte, suede-look surface"
+          }
+        },
+        "tab_shipping": {
+          "type": "tyrow_metafield_tab",
+          "settings": {
+            "heading": "Shipping & returns",
+            "open_by_default": false,
+            "source": "shipping_returns",
+            "fallback": "<p>[Shipping times and costs – placeholder]</p><p>[Return policy – placeholder]. See <a href=\"/policies/refund-policy\" title=\"Widerruf\">Widerruf</a>.</p>",
+            "spec_rows": "",
+            "dimensions_fallback": "45 × 110 cm",
+            "material_fallback": "Microfiber suede – soft, matte, suede-look surface"
           }
         }
       },
       "block_order": [
-        "vendor",
+        "eyebrow",
         "title",
         "price",
+        "price_badge",
+        "tax_note",
+        "lead",
         "variant_picker",
+        "color_hint",
         "quantity_selector",
         "buy_buttons",
-        "description",
-        "share"
+        "usp_icons",
+        "tab_description",
+        "tab_material",
+        "tab_care",
+        "tab_shipping"
       ],
       "settings": {
         "enable_sticky_info": true,
         "color_scheme": "scheme-1",
-        "media_position": "left",
-        "gallery_layout": "stacked",
         "media_size": "large",
-        "constrain_to_viewport": true,
+        "constrain_to_viewport": false,
         "media_fit": "contain",
-        "image_zoom": "lightbox",
+        "gallery_layout": "thumbnail",
         "mobile_thumbnails": "hide",
-        "hide_variants": true,
+        "media_position": "left",
+        "image_zoom": "lightbox",
+        "hide_variants": false,
         "enable_video_looping": false,
-        "padding_top": 36,
-        "padding_bottom": 12
+        "padding_top": 0,
+        "padding_bottom": 64,
+        "tyrow_breadcrumb": true,
+        "tyrow_breadcrumb_label": "Breadcrumb",
+        "tyrow_breadcrumb_home": "Home",
+        "tyrow_breadcrumb_shop": "Shop",
+        "tyrow_breadcrumb_shop_link": "/collections/all"
       }
     },
-    "disclosures": {
-      "type": "disclosures",
+    "up_close": {
+      "type": "tyrow-feature-grid",
+      "blocks": {
+        "feature_1": {
+          "type": "feature",
+          "settings": {
+            "fallback_image": "detail-grip-dots-exterior-1x1",
+            "title": "Grip dots, outside.",
+            "text": "Flat silicone dots, meant to reduce slipping on smooth pads."
+          }
+        },
+        "feature_2": {
+          "type": "feature",
+          "settings": {
+            "fallback_image": "detail-opening-grip-interior-3x4",
+            "title": "The opening.",
+            "text": "One short end stays open, so the top layer can flip. Dots inside keep the grip."
+          }
+        },
+        "feature_3": {
+          "type": "feature",
+          "settings": {
+            "fallback_image": "detail-seam-black-1x1",
+            "title": "The seam.",
+            "text": "Microfiber suede with a soft, matte surface."
+          }
+        },
+        "feature_4": {
+          "type": "feature",
+          "settings": {
+            "fallback_image": "detail-magnet-concealed-1x1",
+            "title": "Concealed magnets.",
+            "text": "Sewn into the fabric – opened here for illustration only, not visible on the finished towel."
+          }
+        },
+        "feature_5": {
+          "type": "feature",
+          "settings": {
+            "fallback_image": "lifestyle-rack-magnet-4x5",
+            "title": "On the rack.",
+            "text": "Attach it to a suitable steel frame between sets – it stays within reach."
+          }
+        }
+      },
+      "block_order": [
+        "feature_1",
+        "feature_2",
+        "feature_3",
+        "feature_4",
+        "feature_5"
+      ],
       "settings": {
-        "padding_top": 36,
-        "padding_bottom": 0
+        "color_scheme": "scheme-1"
       }
     },
-    "related-products": {
-      "type": "related-products",
+    "in_the_box": {
+      "type": "tyrow-box-contents",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "qty": "1×",
+            "title": "TYROW Gym Towel – [color]",
+            "text": "45 × 110 cm, folded to 27.5 × 22.5 cm"
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "qty": "1×",
+            "title": "Rigid gift box",
+            "text": "Magnetic closure, approx. 30 × 25 × 6 cm (height preliminary)"
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "qty": "–",
+            "title": "[Insert card / care card – placeholder]",
+            "text": "Confirmed with the final packaging"
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3"
+      ],
       "settings": {
-        "heading": "You may also like",
-        "heading_size": "h2",
-        "products_to_show": 4,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "image_ratio": "square",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "columns_mobile": "2",
-        "padding_top": 36,
-        "padding_bottom": 28
+        "color_scheme": "scheme-3"
       }
+    },
+    "reviews": {
+      "type": "tyrow-reviews-placeholder",
+      "settings": {}
+    },
+    "complete": {
+      "type": "tyrow-complete-the-set",
+      "settings": {}
     }
   },
   "order": [
     "main",
-    "disclosures",
-    "related-products"
+    "up_close",
+    "in_the_box",
+    "reviews",
+    "complete"
   ]
 }

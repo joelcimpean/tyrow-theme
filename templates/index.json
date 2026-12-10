@@ -1,75 +1,454 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero": {
+      "type": "tyrow-hero",
+      "settings": {
+        "button_link": "/products/tyrow-gym-towel"
+      }
+    },
+    "statement": {
+      "type": "tyrow-statement",
+      "settings": {}
+    },
+    "featured": {
+      "type": "tyrow-featured-product",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {}
+        },
+        "title_1": {
+          "type": "title",
+          "settings": {}
+        },
+        "price_1": {
+          "type": "price",
+          "settings": {}
+        },
+        "text_1": {
+          "type": "text",
+          "settings": {}
+        },
+        "variant_picker_1": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "buy_buttons_1": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "check_list_1": {
+          "type": "check_list",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "title_1",
+        "price_1",
+        "text_1",
+        "variant_picker_1",
+        "buy_buttons_1",
+        "check_list_1"
+      ],
+      "settings": {
+        "product": "tyrow-gym-towel"
+      }
+    },
+    "flip": {
+      "type": "tyrow-flip-steps",
+      "blocks": {
+        "step_1": {
+          "type": "step",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "fallback_image": "packshot-black-flat-4x5",
+            "number": "01",
+            "title": "Lay it flat",
+            "text": "It lies flat on top of the bench pad. Nothing to pull over."
           }
         },
-        "button": {
-          "type": "buttons",
+        "step_2": {
+          "type": "step",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "fallback_image": "packshot-black-flip-open-4x5",
+            "number": "02",
+            "title": "Flip the top layer",
+            "text": "Fold it over at the open end. The side that touched the pad stays separate."
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "fallback_image": "detail-opening-grip-interior-3x4",
+            "number": "03",
+            "title": "Grip stays",
+            "text": "Dots on the inside of the top layer keep the grip after flipping."
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "settings": {}
+    },
+    "details": {
+      "type": "tyrow-detail-cards",
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "fallback_image": "detail-grip-dots-exterior-1x1",
+            "icon": "grip",
+            "title": "Grip",
+            "text": "Flat silicone dots on the outside, meant to reduce slipping on smooth pads."
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "fallback_image": "lifestyle-rack-magnet-4x5",
+            "icon": "magnet",
+            "title": "Magnets",
+            "text": "Concealed, sewn-in magnets. Attach it to a suitable steel frame between sets and keep it within reach."
+          }
+        },
+        "card_3": {
+          "type": "card",
+          "settings": {
+            "fallback_image": "detail-seam-black-1x1",
+            "icon": "material",
+            "title": "Material",
+            "text": "Microfiber suede. A soft, matte surface with a suede look."
+          }
+        },
+        "card_4": {
+          "type": "card",
+          "settings": {
+            "fallback_image": "packaging-box-closed-front-1x1",
+            "icon": "box",
+            "title": "Box",
+            "text": "A rigid gift box with magnetic closure, approx. 30 × 25 × 6 cm."
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3",
+        "card_4"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
         "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "card_color_scheme": "scheme-2"
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "bench": {
+      "type": "tyrow-image-text",
+      "blocks": {
+        "feature_1": {
+          "type": "feature",
+          "settings": {
+            "icon": "flat",
+            "title": "Lies flat",
+            "text": "On top of the pad, not around it."
+          }
+        },
+        "feature_2": {
+          "type": "feature",
+          "settings": {
+            "icon": "grip_underneath",
+            "title": "Grip underneath",
+            "text": "Flat silicone dots to reduce slipping on smooth pads."
+          }
+        },
+        "feature_3": {
+          "type": "feature",
+          "settings": {
+            "icon": "flip",
+            "title": "Flip for a clean side",
+            "text": "Pad side down, the other side for you."
+          }
+        }
+      },
+      "block_order": [
+        "feature_1",
+        "feature_2",
+        "feature_3"
+      ],
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
+        "button_link": "/products/tyrow-gym-towel"
+      }
+    },
+    "unbox": {
+      "type": "tyrow-unbox",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "fallback_image": "packaging-box-closed-34-4x5",
+            "number": "01",
+            "title": "Closed",
+            "text": "Matte black, rigid, magnetic closure."
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "fallback_image": "packaging-box-open-black-34-4x5",
+            "number": "02",
+            "title": "Open",
+            "text": "The towel, folded to 27.5 × 22.5 cm."
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "fallback_image": "packaging-unboxing-hands-4x5",
+            "number": "03",
+            "title": "Yours",
+            "text": "Or theirs. Ready to give as it is."
+          }
+        },
+        "spec_1": {
+          "type": "spec",
+          "settings": {
+            "label": "Box",
+            "value": "Rigid, magnetic closure"
+          }
+        },
+        "spec_2": {
+          "type": "spec",
+          "settings": {
+            "label": "Outer size",
+            "value": "approx. 30 × 25 × 6 cm",
+            "note": "(height preliminary)"
+          }
+        },
+        "spec_3": {
+          "type": "spec",
+          "settings": {
+            "label": "Inside",
+            "value": "1 TYROW Gym Towel, Black or White"
+          }
+        },
+        "spec_4": {
+          "type": "spec",
+          "settings": {
+            "label": "Folded towel",
+            "value": "27.5 × 22.5 cm"
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3",
+        "spec_1",
+        "spec_2",
+        "spec_3",
+        "spec_4"
+      ],
+      "settings": {
+        "button_link": "/products/tyrow-gym-towel"
+      }
+    },
+    "social": {
+      "type": "tyrow-social-grid",
+      "blocks": {
+        "tile_1": {
+          "type": "tile",
+          "settings": {
+            "fallback_image": "lifestyle-benchpress-4x5",
+            "label": "Bench press on a black TYROW towel"
+          }
+        },
+        "tile_2": {
+          "type": "tile",
+          "settings": {
+            "fallback_image": "lifestyle-towel-shoulder-4x5",
+            "label": "Towel over the shoulder"
+          }
+        },
+        "tile_3": {
+          "type": "tile",
+          "settings": {
+            "fallback_image": "lifestyle-gymbag-4x5",
+            "label": "Towel in the gym bag"
+          }
+        },
+        "tile_4": {
+          "type": "tile",
+          "settings": {
+            "fallback_image": "lifestyle-bench-dark-4x5",
+            "label": "Towel on a bench in a dark gym"
+          }
+        },
+        "tile_5": {
+          "type": "tile",
+          "settings": {
+            "fallback_image": "lifestyle-cable-bench-16x9",
+            "label": "Towel on an incline bench"
+          }
+        },
+        "tile_6": {
+          "type": "tile",
+          "settings": {
+            "fallback_image": "packaging-box-open-white-top-1x1",
+            "label": "White towel in its gift box"
+          }
+        }
+      },
+      "block_order": [
+        "tile_1",
+        "tile_2",
+        "tile_3",
+        "tile_4",
+        "tile_5",
+        "tile_6"
+      ],
+      "settings": {}
+    },
+    "faq": {
+      "type": "collapsible-content",
+      "blocks": {
+        "row_1": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How does the flip work?",
+            "icon": "none",
+            "row_content": "<p>The towel has two layers, joined like a pillowcase, with an opening on one short end. Fold the top layer over at that end and the side that lay on the bench pad stays separate from the side you use for face and body. Grip dots on the inside of the top layer keep the grip after flipping.</p>"
+          }
+        },
+        "row_2": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What are the dimensions?",
+            "icon": "none",
+            "row_content": "<p>Towel: 45 × 110 cm. Folded in the box: 27.5 × 22.5 cm. Gift box: approx. 30 × 25 × 6 cm (height preliminary).</p>"
+          }
+        },
+        "row_3": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Will it slip on the bench?",
+            "icon": "none",
+            "row_content": "<p>Flat silicone dots on the outside are meant to reduce slipping on smooth pads. Final dot layout confirmed with the production sample.</p>"
+          }
+        },
+        "row_4": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Where do the magnets go?",
+            "icon": "none",
+            "row_content": "<p>They are sewn in and concealed in the fabric. Between sets you can attach the towel to a suitable steel frame, such as a rack, so it stays within reach.</p>"
+          }
+        },
+        "row_5": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Shipping",
+            "icon": "none",
+            "row_content": "<p>[Shipping times, regions and costs – placeholder]</p>"
+          }
+        },
+        "row_6": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Returns",
+            "icon": "none",
+            "row_content": "<p>[Return policy – placeholder]. See also <a href=\"/policies/refund-policy\" title=\"Widerruf\">Widerruf</a> (right of withdrawal).</p>"
+          }
+        },
+        "row_7": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How do I care for it?",
+            "icon": "none",
+            "row_content": "<p>[Care instructions confirmed with final sample]</p>"
+          }
+        }
+      },
+      "block_order": [
+        "row_1",
+        "row_2",
+        "row_3",
+        "row_4",
+        "row_5",
+        "row_6",
+        "row_7"
+      ],
+      "settings": {
+        "caption": "FAQ",
+        "heading": "Questions, <em>answered.</em>",
+        "heading_size": "h1",
+        "heading_alignment": "left",
+        "tyrow_lead": "<p>Anything else? Write to [support email – placeholder].</p>",
+        "tyrow_split": true,
+        "tyrow_anchor": "faq",
+        "layout": "none",
+        "container_color_scheme": "scheme-3",
+        "color_scheme": "scheme-3",
+        "open_first_collapsible_row": false,
         "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "desktop_layout": "image_second",
+        "padding_top": 100,
+        "padding_bottom": 100
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "blocks": {
+        "mark": {
+          "type": "tyrow_mark",
+          "settings": {}
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Be first on the <em>bench.</em>",
+            "heading_size": "h1"
+          }
+        },
+        "paragraph": {
+          "type": "paragraph",
+          "settings": {
+            "text": "<p>Launch news and restocks, straight to your inbox. [Newsletter incentive – placeholder]</p>"
+          }
+        },
+        "form": {
+          "type": "email_form",
+          "settings": {
+            "button_label": "Subscribe",
+            "fine_print": "<p>By subscribing you agree to the <a href=\"/policies/privacy-policy\" title=\"Datenschutz\">Datenschutz</a> terms. [Consent text – placeholder]</p>"
+          }
+        }
+      },
+      "block_order": [
+        "mark",
+        "heading",
+        "paragraph",
+        "form"
+      ],
+      "settings": {
+        "color_scheme": "scheme-4",
+        "full_width": false,
+        "padding_top": 96,
+        "padding_bottom": 96
       }
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "hero",
+    "statement",
+    "featured",
+    "flip",
+    "details",
+    "bench",
+    "unbox",
+    "social",
+    "faq",
+    "newsletter"
   ]
 }
