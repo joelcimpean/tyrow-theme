@@ -1366,3 +1366,76 @@ cart-remove-button .button {
   padding-top: clamp(8rem, 4.8rem + 7vw, 16rem);
   padding-bottom: clamp(8rem, 4.8rem + 7vw, 16rem);
 }
+
+/* ---------- Accordions: calm hover, eased motion (JS in tyrow.js) ---------- */
+.collapsible-content .accordion summary:hover {
+  background: none;
+}
+
+.collapsible-content .accordion summary:hover .accordion__title,
+.accordion summary:hover .accordion__title {
+  text-decoration: none;
+}
+
+.accordion summary {
+  cursor: pointer;
+  transition: opacity var(--tyrow-dur-fast) var(--tyrow-ease);
+}
+
+.accordion summary:hover {
+  opacity: 0.62;
+}
+
+.accordion summary:focus-visible {
+  outline-offset: 0.4rem;
+}
+
+.accordion .accordion__content,
+.collapsible-content .accordion .accordion__content {
+  padding: 0 4.8rem 2.4rem 0;
+  margin-bottom: 0;
+  line-height: 1.6;
+}
+
+.accordion .accordion__content > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Newsletter: pill button inside the field ---------- */
+.tyrow-newsletter .newsletter-form .newsletter-form__button.tyrow-newsletter__button {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: auto;
+  height: auto;
+  min-height: 4.6rem;
+  margin: 0.4rem;
+  padding: 0 2.4rem;
+  flex: none;
+  border-radius: var(--tyrow-r-pill);
+  background-color: rgb(var(--color-button));
+  color: rgb(var(--color-button-text));
+  box-shadow: none;
+}
+
+.tyrow-newsletter .newsletter-form .newsletter-form__button.tyrow-newsletter__button:hover {
+  background-color: rgba(var(--color-button), 0.86);
+}
+
+.tyrow-newsletter .newsletter-form .newsletter-form__button.tyrow-newsletter__button:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgb(var(--color-background)), 0 0 0 0.4rem rgb(var(--color-foreground));
+}
+
+.tyrow-newsletter .newsletter-form .newsletter-form__button.tyrow-newsletter__button::after {
+  box-shadow: none;
+}
+
+.tyrow-newsletter .newsletter-form__field-wrapper .field__input {
+  padding-right: 1.2rem;
+}
+
+@media screen and (max-width: 420px) {
+  .tyrow-newsletter .newsletter-form .newsletter-form__button.tyrow-newsletter__button {
+    width: calc(100% - 0.8rem);
+  }
+}

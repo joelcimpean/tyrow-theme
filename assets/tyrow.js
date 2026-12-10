@@ -218,3 +218,83 @@
     init();
   }
 })();
+
+/*
+ * TYROW accordions: eased open/close for every .accordion <details>
+ * (FAQ and product tabs). In the FAQ section only one row is open at a time.
+ * Native <details> still works without JS; reduced motion skips the animation.
+ */
+(function () {
+  var DURATION = 380;
+  var EASING = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function contentOf(details) {
+    return details.querySelector(':scope > .accordion__content');
+  }
+
+  function isOpen(details) {
+    if (details.dataset.tyrowOpen) return details.dataset.tyrowOpen === '1';
+    return details.open;
+  }
+
+  function setOpen(details, open) {
+    if (isOpen(details) === open) return;
+    details.dataset.tyrowOpen = open ? '1' : '0';
+
+    var summary = details.querySelector(':scope > summary');
+    if (summary) summary.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+    var content = contentOf(details);
+    if (!content || reducedMotion.matches || typeof content.animate !== 'function') {
+      details.open = open;
+      return;
+    }
+
+    var startHeight = details.open ? content.getBoundingClientRect().height : 0;
+    var startOpacity = details.open ? parseFloat(getComputedStyle(content).opacity) || 0 : 0;
+    if (details._tyrowAnimation) details._tyrowAnimation.cancel();
+
+    details.open = true;
+    var endHeight = open ? content.scrollHeight : 0;
+
+    content.style.overflow = 'hidden';
+    var animation = content.animate(
+      [
+        { height: startHeight + 'px', opacity: startOpacity },
+        { height: endHeight + 'px', opacity: open ? 1 : 0 },
+      ],
+      { duration: DURATION, easing: EASING }
+    );
+    details._tyrowAnimation = animation;
+
+    animation.onfinish = function () {
+      details._tyrowAnimation = null;
+      content.style.overflow = '';
+      if (!open) details.open = false;
+    };
+    animation.oncancel = function () {
+      content.style.overflow = '';
+    };
+  }
+
+  document.addEventListener('click', function (event) {
+    var summary = event.target.closest('.accordion details > summary');
+    if (!summary) return;
+    var details = summary.parentElement;
+    if (!contentOf(details)) return;
+
+    event.preventDefault();
+    var open = !isOpen(details);
+
+    if (open) {
+      var group = details.closest('.collapsible-content');
+      if (group) {
+        group.querySelectorAll('.accordion details').forEach(function (other) {
+          if (other !== details) setOpen(other, false);
+        });
+      }
+    }
+    setOpen(details, open);
+  });
+})();

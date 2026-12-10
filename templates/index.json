@@ -400,10 +400,6 @@
     "newsletter": {
       "type": "newsletter",
       "blocks": {
-        "mark": {
-          "type": "tyrow_mark",
-          "settings": {}
-        },
         "heading": {
           "type": "heading",
           "settings": {
@@ -414,19 +410,18 @@
         "paragraph": {
           "type": "paragraph",
           "settings": {
-            "text": "<p>Launch news and restocks, straight to your inbox. [Newsletter incentive – placeholder]</p>"
+            "text": "<p>Launch news and restocks, straight to your inbox.</p>"
           }
         },
         "form": {
           "type": "email_form",
           "settings": {
             "button_label": "Subscribe",
-            "fine_print": "<p>By subscribing you agree to the <a href=\"/policies/privacy-policy\" title=\"Datenschutz\">Datenschutz</a> terms. [Consent text – placeholder]</p>"
+            "fine_print": "<p>By subscribing you agree to receive emails from TYROW. You can unsubscribe at any time. See our <a href=\"/policies/privacy-policy\" title=\"Privacy policy\">privacy policy</a>.</p>"
           }
         }
       },
       "block_order": [
-        "mark",
         "heading",
         "paragraph",
         "form"
